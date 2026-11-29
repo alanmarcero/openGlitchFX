@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-VERSION = re.compile(r"^v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$")
+VERSION = re.compile(r"^v(\d+\.\d+\.\d+)$")
 HEADING = re.compile(
     r"^##\s+\[?v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\]?(?:\s+.*)?$"
 )
@@ -44,16 +44,16 @@ def clean_message(text):
     return "\n".join(kept).strip()
 
 
-def annotated_tag_message(tag):
+def annotated_tag_message(ref):
     kind = subprocess.run(
-        ["git", "cat-file", "-t", f"refs/tags/{tag}"],
+        ["git", "cat-file", "-t", "--end-of-options", ref],
         capture_output=True,
         text=True,
     )
     if kind.returncode != 0 or kind.stdout.strip() != "tag":
         return ""
     contents = subprocess.run(
-        ["git", "for-each-ref", f"refs/tags/{tag}", "--format=%(contents)"],
+        ["git", "for-each-ref", ref, "--format=%(contents)"],
         capture_output=True,
         text=True,
         check=True,
@@ -61,9 +61,9 @@ def annotated_tag_message(tag):
     return clean_message(contents.stdout)
 
 
-def previous_tag(tag):
+def previous_tag(tag, ref):
     result = subprocess.run(
-        ["git", "describe", "--tags", "--abbrev=0", "--exclude", tag, f"{tag}^"],
+        ["git", "describe", "--tags", "--abbrev=0", "--exclude", tag, "--end-of-options", f"{ref}^"],
         capture_output=True,
         text=True,
     )
@@ -98,16 +98,24 @@ def main():
         raise SystemExit(f"unsupported repository: {args.repo}")
 
     version = version_of(args.tag)
+    ref = f"refs/tags/{args.tag}"
+    resolved = subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", ref],
+        capture_output=True,
+        text=True,
+    )
+    if resolved.returncode != 0:
+        raise SystemExit(f"{args.tag} is not a release tag in this repository")
     try:
         changelog = open(args.changelog, encoding="utf-8").read()
     except FileNotFoundError:
         changelog = ""
-    notes = changelog_notes(changelog, version) or annotated_tag_message(args.tag)
+    notes = changelog_notes(changelog, version) or annotated_tag_message(ref)
     if not notes:
         raise SystemExit(
             f"No CHANGELOG section for {version} and no annotated tag message for {args.tag}"
         )
-    sys.stdout.write(release_body(notes, args.repo, args.tag, previous_tag(args.tag)))
+    sys.stdout.write(release_body(notes, args.repo, args.tag, previous_tag(args.tag, ref)))
 
 
 if __name__ == "__main__":
