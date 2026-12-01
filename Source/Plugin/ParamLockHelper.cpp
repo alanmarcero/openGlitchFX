@@ -1,4 +1,5 @@
 #include "ParamLockHelper.h"
+#include "../suite/MidiCcControls.h"
 
 namespace openglitch::ui {
 
@@ -21,6 +22,14 @@ void ParamLockOverlayHelper::registerDynamicControl(juce::Component& control,
                                                     std::function<juce::String()> getParamId,
                                                     bool isComboBox) {
     control.addMouseListener(this, true);
+    const auto clearMidi = [this, getParamId](const auto& previous) {
+        processor_.midiCc.clearOverride(getParamId());
+        if (previous) previous();
+    };
+    if (auto* button = dynamic_cast<juce::Button*>(&control))
+        button->onClick = [clearMidi, previous = std::move(button->onClick)] { clearMidi(previous); };
+    else if (auto* combo = dynamic_cast<juce::ComboBox*>(&control))
+        combo->onChange = [clearMidi, previous = std::move(combo->onChange)] { clearMidi(previous); };
     entries_.push_back({ &control, std::move(getParamId), isComboBox });
 }
 
@@ -60,8 +69,14 @@ void ParamLockOverlayHelper::mouseDown(const juce::MouseEvent& event) {
         menu.addItem(2, "Unlock all parameters");
     }
 
+    juce::PopupMenu cc;
+    processor_.midiCc.addMenuItems(cc, paramId);
+    menu.addSubMenu("MIDI CC", cc);
+
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(entry->component).withDeletionCheck(host_),
-                       [this, paramId](int result) {
+                       [this, paramId, safeHost = juce::Component::SafePointer<juce::Component>(&host_)](int result) {
+        if (safeHost == nullptr || processor_.midiCc.applyMenuItem(paramId, result))
+            return;
         if (result == 1) {
             processor_.setParamLocked(paramId, !processor_.isParamLocked(paramId));
             host_.repaint();
@@ -70,6 +85,13 @@ void ParamLockOverlayHelper::mouseDown(const juce::MouseEvent& event) {
             host_.repaint();
         }
     });
+}
+
+void ParamLockOverlayHelper::refreshMidiCc() const {
+    for (const auto& entry : entries_) {
+        if (entry.component->isVisible())
+            refreshMidiCcControl(*entry.component, entry.getParamId(), processor_.parameters, processor_.midiCc);
+    }
 }
 
 void ParamLockOverlayHelper::paintLocks(juce::Graphics& g, const juce::Colour& accent, const juce::Colour& bg) const {

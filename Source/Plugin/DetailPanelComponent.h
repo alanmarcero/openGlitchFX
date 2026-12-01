@@ -3,6 +3,7 @@
 #include "EnvelopeEditorComponent.h"
 #include "GlitchLookAndFeel.h"
 #include "ParamLockHelper.h"
+#include "../suite/MidiCcControls.h"
 #include "PluginProcessor.h"
 #include <array>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -48,22 +49,22 @@ private:
 
     juce::ComboBox stutterSyncBox_;
     juce::ComboBox stutterReverseBox_;
-    juce::ToggleButton stutterAdvanceButton_{ "ADVANCE" };
-    juce::Slider stutterGateSlider_;
-    juce::Slider stutterPitchSlider_;
+    ParameterContextControl<juce::ToggleButton> stutterAdvanceButton_{ "ADVANCE" };
+    ParameterContextControl<juce::Slider> stutterGateSlider_;
+    ParameterContextControl<juce::Slider> stutterPitchSlider_;
 
     juce::ComboBox tapeDirectionBox_;
     juce::ComboBox tapeCurveBox_;
     juce::ComboBox tapeLengthBox_;
-    juce::ToggleButton tapeSlipButton_{ "SLIP" };
-    juce::ToggleButton tapeLowpassButton_{ "LPF" };
-    juce::ToggleButton tapeFadeButton_{ "FADE" };
+    ParameterContextControl<juce::ToggleButton> tapeSlipButton_{ "SLIP" };
+    ParameterContextControl<juce::ToggleButton> tapeLowpassButton_{ "LPF" };
+    ParameterContextControl<juce::ToggleButton> tapeFadeButton_{ "FADE" };
 
     std::array<juce::TextButton, 4> envTabs_;
     EnvelopeEditorComponent envEditor_;
-    juce::ToggleButton envOnButton_{ "ON" };
+    ParameterContextControl<juce::ToggleButton> envOnButton_{ "ON" };
     juce::ComboBox envRateBox_;
-    juce::Slider envDepthSlider_;
+    ParameterContextControl<juce::Slider> envDepthSlider_;
     juce::TextButton envResetButton_{ "RESET" };
     std::unique_ptr<ButtonAttachment> envOnAttach_;
     std::unique_ptr<ComboBoxAttachment> envRateAttach_;
@@ -71,8 +72,8 @@ private:
     int selectedEnv_ = 0;
 
     juce::ComboBox filterModeBox_;
-    juce::Slider filterCutoffSlider_;
-    juce::Slider filterResoSlider_;
+    ParameterContextControl<juce::Slider> filterCutoffSlider_;
+    ParameterContextControl<juce::Slider> filterResoSlider_;
     juce::ComboBox triggerModeBox_;
     juce::ComboBox triggerStartBox_;
     juce::ComboBox mixModeBox_;

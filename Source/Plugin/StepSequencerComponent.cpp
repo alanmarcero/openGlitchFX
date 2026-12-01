@@ -1,5 +1,6 @@
 #include "StepSequencerComponent.h"
 #include "ParamLockHelper.h"
+#include "../suite/MidiCcMapping.h"
 #include <algorithm>
 #include <bit>
 #include <numeric>
@@ -15,8 +16,9 @@ constexpr uint16_t kAllFx = openglitch::core::BeatStepSequencer::kAllFxMask;
 
 StepSequencerComponent::StepSequencerComponent(juce::AudioProcessorValueTreeState& apvts,
                                                const GlitchLookAndFeel& lnf,
-                                               openglitch::suite::ParameterUndo& undo)
-    : apvts_(apvts), lnf_(lnf), undo_(undo) {
+                                               openglitch::suite::ParameterUndo& undo,
+                                               MidiCcMapping* midiCc)
+    : apvts_(apvts), lnf_(lnf), undo_(undo), midiCc_(midiCc) {
 }
 
 StepSequencerComponent::~StepSequencerComponent() {
@@ -58,12 +60,14 @@ void StepSequencerComponent::refreshPattern() {
 }
 
 int StepSequencerComponent::loopLength() const {
-    return juce::roundToInt(apvts_.getRawParameterValue(openglitch::params::kSequenceLength)->load());
+    const auto* raw = apvts_.getRawParameterValue(openglitch::params::kSequenceLength);
+    return juce::roundToInt(midiCc_ != nullptr ? midiCc_->valueFor(raw) : raw->load());
 }
 
 // RATE 1/2x, 1x and 2x make a beat 4, 8 or 16 pads.
 int StepSequencerComponent::stepsPerBeat() const {
-    return 4 << juce::roundToInt(apvts_.getRawParameterValue(openglitch::params::kPatternRate)->load());
+    const auto* raw = apvts_.getRawParameterValue(openglitch::params::kPatternRate);
+    return 4 << juce::roundToInt(midiCc_ != nullptr ? midiCc_->valueFor(raw) : raw->load());
 }
 
 // The musical length of a pad span, such as "1/16", "3/32", "1 BEAT" or "2 BARS".
@@ -110,7 +114,7 @@ int StepSequencerComponent::countStepsRoutingToFx(int fxIndex) const {
 bool StepSequencerComponent::getStepParam(int stepIndex) const {
     if (stepIndex < 0 || stepIndex >= 32) return false;
     if (auto* raw = apvts_.getRawParameterValue(openglitch::params::stepParamId(stepIndex))) {
-        return raw->load() > 0.5f;
+        return (midiCc_ != nullptr ? midiCc_->valueFor(raw) : raw->load()) > 0.5f;
     }
     return false;
 }
@@ -126,7 +130,11 @@ void StepSequencerComponent::setStepParam(int stepIndex, bool state) {
 
 uint16_t StepSequencerComponent::getStepFxMaskParam(int stepIndex) const {
     if (stepIndex < 0 || stepIndex >= 32) return kAllFx;
-    return openglitch::params::readStepFxMask(apvts_, stepIndex);
+    if (midiCc_ == nullptr) return openglitch::params::readStepFxMask(apvts_, stepIndex);
+    using namespace openglitch::params;
+    const auto low = static_cast<uint16_t>(midiCc_->valueFor(stepFxParamId(stepIndex)));
+    const auto high = static_cast<uint16_t>(midiCc_->valueFor(stepExtraFxParamId(stepIndex)));
+    return static_cast<uint16_t>((low & 1023u) | ((high & 31u) << 10u));
 }
 
 uint16_t StepSequencerComponent::getEffectiveStepFxMask(int stepIndex) const {
@@ -509,12 +517,34 @@ void StepSequencerComponent::showStepContextMenu(int step) {
         }
     }
 
+    using namespace openglitch::params;
+    constexpr int ccFirstId = 10000;
+    constexpr int ccItemCount = 129;
+    const std::array ccParamIds { stepParamId(step), stepFxParamId(step), stepExtraFxParamId(step) };
+    if (midiCc_ != nullptr) {
+        constexpr std::array names { "Step enabled", "FX mask", "Extra FX mask" };
+        juce::PopupMenu cc;
+        for (size_t index = 0; index < ccParamIds.size(); ++index) {
+            juce::PopupMenu choices;
+            midiCc_->addMenuItems(choices, ccParamIds[index], ccFirstId + static_cast<int>(index) * ccItemCount);
+            cc.addSubMenu(names[index], choices);
+        }
+        menu.addSubMenu("MIDI CC", cc);
+    }
+
     const int applyStart = isMergedGroup ? run.startStep : step;
     const int applyEnd   = isMergedGroup ? run.endStep   : step;
 
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withDeletionCheck(*this),
-                       [this, step, stepOn, mask, applyStart, applyEnd](int result) {
-        if (result == 0) return;
+                       [this, step, stepOn, mask, applyStart, applyEnd, ccParamIds,
+                        safe = juce::Component::SafePointer<StepSequencerComponent>(this)](int result) {
+        if (safe == nullptr || result == 0) return;
+        if (midiCc_ != nullptr && result >= ccFirstId) {
+            const auto index = static_cast<size_t>((result - ccFirstId) / ccItemCount);
+            if (index < ccParamIds.size())
+                midiCc_->applyMenuItem(ccParamIds[index], result, ccFirstId + static_cast<int>(index) * ccItemCount);
+            return;
+        }
         if (result == 500) {
             setStepLocked(step, !isStepLocked(step));
             repaint();

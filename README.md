@@ -53,6 +53,10 @@ Each effect has an on/off switch and Amount control. An effect at 0% is silent. 
 - **Dry and wet:** Choose Insert to replace the dry signal on active steps. Choose Parallel to mix the effect with the dry signal.
 - **Transitions:** Set the fade between steps from 0.5 to 25 ms. Output trim also affects dry audio.
 
+## Assign MIDI CC
+
+Right-click a parameter control and choose **MIDI CC** to assign CC 0–127 or clear the assignment with **Unassigned**. Send that CC to the plugin’s MIDI input on any channel. The host project saves assignments with the plugin instance, and preset changes keep them. Controls still support manual edits and host automation. Right-click a sequencer pad to assign its enabled state or FX masks.
+
 ## Themes and compatibility
 
 An eight-slice waveform in the header jumps one slice every 1/32 note. Host Sync follows the DAW’s beat, including tempo changes and loop jumps, and holds the last slice when stopped. When the host provides no clock or Host Sync is off, the rack uses its internal BPM.

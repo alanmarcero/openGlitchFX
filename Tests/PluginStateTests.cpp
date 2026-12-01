@@ -78,6 +78,40 @@ TEST_CASE("New FX routing and amounts survive a plugin state round trip", "[plug
     }
 }
 
+TEST_CASE("Mapped master power bypasses processing at the CC offset", "[plugin][midi]") {
+    juce::ScopedJuceInitialiser_GUI gui;
+    using namespace openglitch::params;
+    using Catch::Matchers::WithinAbs;
+    OpenGlitchFXProcessor source;
+    source.midiCc.assignCc(kMasterPower, 127);
+    source.setCurrentProgram(1);
+    juce::MemoryBlock state;
+    source.getStateInformation(state);
+    OpenGlitchFXProcessor processor;
+    processor.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    REQUIRE(processor.midiCc.assignment(kMasterPower) == 127);
+    auto* mix = processor.parameters.getParameter(kMasterMix);
+    mix->setValueNotifyingHost(0.0f);
+    auto* gain = processor.parameters.getParameter(kMasterGain);
+    gain->setValueNotifyingHost(gain->convertTo0to1(-12.0f));
+    processor.prepareToPlay(48000, 128);
+
+    juce::AudioBuffer<float> block(2, 128);
+    juce::MidiBuffer events;
+    block.clear();
+    processor.processBlock(block, events);
+    for (int channel = 0; channel < 2; ++channel)
+        for (int sample = 0; sample < block.getNumSamples(); ++sample)
+            block.setSample(channel, sample, 0.25f);
+
+    events.addEvent(juce::MidiMessage::controllerEvent(5, 127, 0), 64);
+    processor.processBlock(block, events);
+    CHECK_THAT(block.getSample(0, 63), WithinAbs(0.25f * juce::Decibels::decibelsToGain(-12.0f), 1e-5));
+    CHECK_THAT(block.getSample(0, 64), WithinAbs(0.25f, 1e-6));
+    CHECK_THAT(processor.parameters.getRawParameterValue(kMasterPower)->load(), WithinAbs(1.0f, 1e-6));
+    CHECK_THAT(processor.midiCc.valueFor(kMasterPower), WithinAbs(0.0f, 1e-6));
+}
+
 TEST_CASE("Legacy sessions reset absent new FX and retain original routing automation", "[plugin][state]") {
     juce::ScopedJuceInitialiser_GUI gui;
     OpenGlitchFXProcessor processor;
@@ -90,6 +124,7 @@ TEST_CASE("Legacy sessions reset absent new FX and retain original routing autom
     processor.parameters.getParameter(kFilterMode)->setValueNotifyingHost(0.5f);
     auto* cutoff = processor.parameters.getParameter(kFilterCutoff);
     cutoff->setValueNotifyingHost(cutoff->convertTo0to1(100.0f));
+    processor.midiCc.assignCc(kFilterCutoff, 0);
     auto legacy = processor.parameters.copyState();
     for (auto* parameter : processor.getParameters()) {
         auto* ranged = dynamic_cast<juce::RangedAudioParameter*>(parameter);
@@ -101,6 +136,7 @@ TEST_CASE("Legacy sessions reset absent new FX and retain original routing autom
     juce::MemoryBlock saved;
     juce::AudioProcessor::copyXmlToBinary(*legacy.createXml(), saved);
     processor.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
+    CHECK(processor.midiCc.assignment(kFilterCutoff) == -1);
     REQUIRE_THAT(processor.parameters.getRawParameterValue(stepFxParamId(0))->load(), Catch::Matchers::WithinAbs(512, 0));
     for (size_t fx = 10; fx < kFxDescriptors.size(); ++fx) {
         REQUIRE_THAT(processor.parameters.getRawParameterValue(kFxDescriptors[fx].amtParamId)->load(), Catch::Matchers::WithinAbs(0, 0));

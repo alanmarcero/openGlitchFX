@@ -8,6 +8,8 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+class MidiCcMapping;
+
 namespace openglitch::ui {
 
 class StepSequencerComponent final : public juce::Component, public juce::TooltipClient {
@@ -21,7 +23,8 @@ public:
 
     StepSequencerComponent(juce::AudioProcessorValueTreeState& apvts,
                            const GlitchLookAndFeel& lnf,
-                           openglitch::suite::ParameterUndo& undo);
+                           openglitch::suite::ParameterUndo& undo,
+                           MidiCcMapping* midiCc = nullptr);
     ~StepSequencerComponent() override;
 
     void setLockCallbacks(LockCallbacks callbacks) { lockCallbacks_ = std::move(callbacks); }
@@ -84,6 +87,7 @@ private:
     juce::AudioProcessorValueTreeState& apvts_;
     const GlitchLookAndFeel& lnf_;
     openglitch::suite::ParameterUndo& undo_;
+    MidiCcMapping* midiCc_;
     LockCallbacks lockCallbacks_;
     bool gestureOpen_ = false;
 

@@ -264,15 +264,16 @@ void GlitchProcessorCore::setMasterGainDb(float db) {
     }
 }
 
-void GlitchProcessorCore::processBlock(float* leftChannel, float* rightChannel, int numSamples) {
+void GlitchProcessorCore::processBlock(float* leftChannel, float* rightChannel, int numSamples, int rampSamples) {
     if (leftChannel == nullptr || numSamples <= 0) {
         return;
     }
 
     const bool isMono = (rightChannel == nullptr);
     const double ppqPerSample = (bpm_ / 60.0) / sampleRate_;
-    const float mixStep = (masterMix_ - currentMasterMix_) / static_cast<float>(numSamples);
-    const float gainStep = (masterGainLinear_ - currentMasterGainLinear_) / static_cast<float>(numSamples);
+    const float rampLength = static_cast<float>(std::max(numSamples, rampSamples));
+    const float mixStep = (masterMix_ - currentMasterMix_) / rampLength;
+    const float gainStep = (masterGainLinear_ - currentMasterGainLinear_) / rampLength;
 
     float maxInPeakL = 0.0f;
     float maxInPeakR = 0.0f;
@@ -655,8 +656,10 @@ void GlitchProcessorCore::processBlock(float* leftChannel, float* rightChannel, 
     }
     midiQueueSize_ = 0;
 
-    currentMasterMix_ = masterMix_;
-    currentMasterGainLinear_ = masterGainLinear_;
+    if (numSamples >= rampSamples) {
+        currentMasterMix_ = masterMix_;
+        currentMasterGainLinear_ = masterGainLinear_;
+    }
     hasProcessedAudio_ = true;
 
     if (!useHostSync_ || !hasValidHostPpq_) {

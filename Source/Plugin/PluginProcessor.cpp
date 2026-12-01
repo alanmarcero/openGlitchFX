@@ -96,6 +96,7 @@ void OpenGlitchFXProcessor::syncEnvelopePointsToCore() {
 
 void OpenGlitchFXProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/) {
     core_.prepare(sampleRate);
+    processingSampleRate_ = std::max(1000.0, sampleRate);
     visualBeat_.store(0.0f, std::memory_order_relaxed);
     syncParametersToCore();
 }
@@ -123,33 +124,33 @@ void OpenGlitchFXProcessor::syncParametersToCore() {
     for (int i = 0; i < 32; ++i) {
         const auto idx = static_cast<size_t>(i);
         if (stepParams_[idx] != nullptr) {
-            core_.setStep(i, stepParams_[idx]->load() > 0.5f);
+            core_.setStep(i, midiCc.valueFor(stepParams_[idx]) > 0.5f);
         }
         uint16_t mask = 0u;
         if (stepFxParams_[idx] != nullptr) {
-            mask |= static_cast<uint16_t>(std::lround(stepFxParams_[idx]->load())) & 0x3FFu;
+            mask |= static_cast<uint16_t>(std::lround(midiCc.valueFor(stepFxParams_[idx]))) & 0x3FFu;
         }
         if (stepExtraFxParams_[idx] != nullptr) {
-            mask |= static_cast<uint16_t>((static_cast<uint32_t>(std::lround(stepExtraFxParams_[idx]->load())) & 0x1Fu) << 10u);
+            mask |= static_cast<uint16_t>((static_cast<uint32_t>(std::lround(midiCc.valueFor(stepExtraFxParams_[idx]))) & 0x1Fu) << 10u);
         }
         core_.setStepFxMask(i, mask);
     }
 
     // 2. Gate smoothing
-    const float smoothMs = *parameters.getRawParameterValue(kSmoothMs);
+    const float smoothMs = midiCc.valueFor(kSmoothMs);
     core_.setGateSmoothingMs(smoothMs);
-    core_.setSequenceLength(static_cast<int>(std::round(*parameters.getRawParameterValue(kSequenceLength))));
-    core_.setSequencerSwing(*parameters.getRawParameterValue(kSequencerSwing));
+    core_.setSequenceLength(static_cast<int>(std::round(midiCc.valueFor(kSequenceLength))));
+    core_.setSequencerSwing(midiCc.valueFor(kSequencerSwing));
     constexpr float kRates[] = { 0.5f, 1.0f, 2.0f };
-    const int rateIdx = std::clamp(static_cast<int>(std::round(*parameters.getRawParameterValue(kPatternRate))), 0, 2);
+    const int rateIdx = std::clamp(static_cast<int>(std::round(midiCc.valueFor(kPatternRate))), 0, 2);
     core_.setPatternRate(kRates[rateIdx]);
-    core_.setPatternChance(*parameters.getRawParameterValue(kPatternChance));
-    core_.setKeepSubEnabled(*parameters.getRawParameterValue(kKeepSub) > 0.5f);
+    core_.setPatternChance(midiCc.valueFor(kPatternChance));
+    core_.setKeepSubEnabled(midiCc.valueFor(kKeepSub) > 0.5f);
 
     // 3. All 15 Glitch FX
     auto syncFx = [&](GlitchFxId id, const char* amtId, const char* onId) {
-        const float amt = *parameters.getRawParameterValue(amtId) * 0.01f;
-        const bool on = *parameters.getRawParameterValue(onId) > 0.5f;
+        const float amt = midiCc.valueFor(amtId) * 0.01f;
+        const bool on = midiCc.valueFor(onId) > 0.5f;
         core_.setEffectAmount(id, amt);
         core_.setEffectEnabled(id, on);
     };
@@ -176,9 +177,9 @@ void OpenGlitchFXProcessor::syncParametersToCore() {
 
     // 4. Buffer, tape, filter, envelopes, trigger
     using namespace openglitch::core;
-    auto choice = [&](const char* id) { return static_cast<int>(std::round(parameters.getRawParameterValue(id)->load())); };
-    auto flag = [&](const char* id) { return parameters.getRawParameterValue(id)->load() > 0.5f; };
-    auto value = [&](const char* id) { return parameters.getRawParameterValue(id)->load(); };
+    auto choice = [&](const char* id) { return static_cast<int>(std::round(midiCc.valueFor(id))); };
+    auto flag = [&](const char* id) { return midiCc.valueFor(id) > 0.5f; };
+    auto value = [&](const char* id) { return midiCc.valueFor(id); };
 
     StutterSettings stutter;
     stutter.syncedSliceBeats = kStutterSliceBeats[static_cast<size_t>(std::clamp(choice(kStutterSync), 0, 5))];
@@ -208,9 +209,9 @@ void OpenGlitchFXProcessor::syncParametersToCore() {
     core_.setMixMode(static_cast<MixMode>(choice(kMixMode)));
 
     // 5. Master
-    core_.setMasterMix(*parameters.getRawParameterValue(kMasterMix) * 0.01f);
-    core_.setMasterGainDb(*parameters.getRawParameterValue(kMasterGain));
-    core_.setMasterBypassed(*parameters.getRawParameterValue(kMasterPower) < 0.5f);
+    core_.setMasterMix(midiCc.valueFor(kMasterMix) * 0.01f);
+    core_.setMasterGainDb(midiCc.valueFor(kMasterGain));
+    core_.setMasterBypassed(midiCc.valueFor(kMasterPower) < 0.5f);
 }
 
 void OpenGlitchFXProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages) {
@@ -218,37 +219,27 @@ void OpenGlitchFXProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce:
 
     syncParametersToCore();
 
-    // Query Host Playhead for Beat Sync
-    const bool useHostSync = *parameters.getRawParameterValue(openglitch::params::kHostSync) > 0.5f;
-    double bpm = static_cast<double>(*parameters.getRawParameterValue(openglitch::params::kInternalBpm));
-    bool transportStopped = false;
-    bool hasValidHostPpq = false;
-    double hostPpq = 0.0;
-
-    if (auto* playHead = getPlayHead()) {
-        if (const auto pos = playHead->getPosition()) {
-            transportStopped = useHostSync && !pos->getIsPlaying();
-            if (const auto hostBpm = pos->getBpm(); useHostSync && hostBpm) {
-                if (*hostBpm > 10.0) {
-                    bpm = *hostBpm;
-                }
-            }
-            // Hosts keep reporting a frozen PPQ while stopped. Use it only while playing, so the internal clock runs otherwise.
-            if (const auto ppq = pos->getPpqPosition(); ppq && pos->getIsPlaying()) {
-                hostPpq = *ppq;
-                hasValidHostPpq = true;
-            }
-        }
-    }
-
-    core_.setTransport(bpm, useHostSync, hasValidHostPpq, hostPpq);
-
-    for (const auto metadata : midiMessages) {
-        const auto message = metadata.getMessage();
-        if (message.isNoteOnOrOff()) {
-            core_.queueMidiNote(metadata.samplePosition, message.getNoteNumber(), message.isNoteOn());
-        }
-    }
+    const auto* playHead = getPlayHead();
+    const auto position = playHead != nullptr ? playHead->getPosition() : juce::Optional<juce::AudioPlayHead::PositionInfo>{};
+    const auto hostTempo = position ? position->getBpm() : juce::Optional<double>{};
+    // Hold the displayed phase when the host stops, while allowing the internal sequencer to run.
+    const bool hostPlaying = position && position->getIsPlaying();
+    const auto hostPpq = hostPlaying ? position->getPpqPosition() : juce::Optional<double>{};
+    bool useHostSync = false;
+    double bpm = 120.0;
+    double internalPpq = 0.0;
+    const auto samplesToPpq = [this](int samples, double tempo) {
+        return static_cast<double>(samples) * std::clamp(tempo, 20.0, 300.0) / (60.0 * processingSampleRate_);
+    };
+    const auto updateTransport = [&](int offset) {
+        useHostSync = midiCc.valueFor(openglitch::params::kHostSync) > 0.5f;
+        bpm = static_cast<double>(midiCc.valueFor(openglitch::params::kInternalBpm));
+        if (useHostSync && hostTempo && *hostTempo > 10.0)
+            bpm = *hostTempo;
+        const auto ppq = hostPpq ? *hostPpq + samplesToPpq(offset, bpm) : internalPpq;
+        core_.setTransport(bpm, useHostSync, hostPpq.hasValue(), ppq);
+    };
+    updateTransport(0);
 
     const int totalNumInputChannels = getTotalNumInputChannels();
     const int totalNumOutputChannels = getTotalNumOutputChannels();
@@ -265,16 +256,40 @@ void OpenGlitchFXProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce:
     float* leftChannel = buffer.getWritePointer(0);
     float* rightChannel = (totalNumInputChannels > 1) ? buffer.getWritePointer(1) : nullptr;
 
-    core_.processBlock(leftChannel, rightChannel, numSamples);
-    if (!transportStopped) {
+    int rendered = 0;
+    bool clipped = false;
+    const auto renderUntil = [&](int end) {
+        if (end <= rendered) return;
+        core_.processBlock(leftChannel + rendered, rightChannel != nullptr ? rightChannel + rendered : nullptr,
+                           end - rendered, numSamples - rendered);
+        clipped |= core_.getTelemetry().clipOut;
+        internalPpq += samplesToPpq(end - rendered, bpm);
+        rendered = end;
+    };
+    for (const auto metadata : midiMessages) {
+        if (metadata.numBytes > 3) continue;
+        const auto message = metadata.getMessage();
+        if (message.isController() && midiCc.hasMapping(message.getControllerNumber())) {
+            renderUntil(std::clamp(metadata.samplePosition, rendered, numSamples));
+            if (midiCc.applyCc(message.getControllerNumber(), message.getControllerValue()))
+                syncParametersToCore();
+            updateTransport(rendered);
+        } else if (message.isNoteOnOrOff()) {
+            core_.queueMidiNote(metadata.samplePosition - rendered, message.getNoteNumber(), message.isNoteOn());
+        }
+    }
+    renderUntil(numSamples);
+    if (clipped)
+        core_.holdClipForBlock();
+    if (!useHostSync || !position || hostPlaying) {
         const double ppq = core_.getClockPpq();
         visualBeat_.store(static_cast<float>(ppq - std::floor(ppq)), std::memory_order_relaxed);
     }
 }
 
 double OpenGlitchFXProcessor::getTailLengthSeconds() const {
-    const bool echoEnabled = parameters.getRawParameterValue(openglitch::params::kPingPongOn)->load() > 0.5f;
-    const float amount = parameters.getRawParameterValue(openglitch::params::kPingPongAmt)->load();
+    const bool echoEnabled = midiCc.valueFor(openglitch::params::kPingPongOn) > 0.5f;
+    const float amount = midiCc.valueFor(openglitch::params::kPingPongAmt);
     return echoEnabled && amount > 0.01f ? 40.0 : 0.0;
 }
 
@@ -495,6 +510,7 @@ void OpenGlitchFXProcessor::getStateInformation(juce::MemoryBlock& destData) {
             tree.appendChild(locks, nullptr);
         }
     }
+    midiCc.writeState(tree);
     if (auto xmlState = tree.createXml()) {
         copyXmlToBinary(*xmlState, destData);
     }
@@ -504,6 +520,8 @@ void OpenGlitchFXProcessor::setStateInformation(const void* data, int sizeInByte
     if (auto xmlState = getXmlFromBinary(data, sizeInBytes)) {
         if (xmlState->hasTagName(parameters.state.getType())) {
             auto restored = juce::ValueTree::fromXml(*xmlState);
+            midiCc.restoreState(restored);
+            restored.removeChild(restored.getChildWithName("MidiCcMappings"), nullptr);
             // Missing v1.2 parameters must not retain values from the previously loaded session.
             for (auto* parameter : getParameters()) {
                 auto* ranged = dynamic_cast<juce::RangedAudioParameter*>(parameter);

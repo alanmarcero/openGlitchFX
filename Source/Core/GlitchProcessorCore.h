@@ -119,7 +119,8 @@ public:
     void setMasterBypassed(bool bypassed) { masterBypassed_ = bypassed; }
     bool isMasterBypassed() const { return masterBypassed_; }
 
-    void processBlock(float* leftChannel, float* rightChannel, int numSamples);
+    void processBlock(float* leftChannel, float* rightChannel, int numSamples, int rampSamples = 0);
+    void holdClipForBlock() { telemetry_.clipOut = true; }
 
     double getClockPpq() const { return sequencer_.getClockPpq(); }
     MeterTelemetry getTelemetry() const { return telemetry_; }

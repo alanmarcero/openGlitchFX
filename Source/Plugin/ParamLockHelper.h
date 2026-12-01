@@ -28,6 +28,7 @@ public:
                                 bool isComboBox = false);
 
     void mouseDown(const juce::MouseEvent& event) override;
+    void refreshMidiCc() const;
 
     /** Paint padlock badges over all visible locked controls within host_. */
     void paintLocks(juce::Graphics& g, const juce::Colour& accent, const juce::Colour& bg) const;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../suite/MidiCcMapping.h"
+
 #include "../Core/GlitchProcessorCore.h"
 #include "../suite/AbCompare.h"
 #include "../suite/ParameterUndo.h"
@@ -76,6 +78,7 @@ public:
     int getLockVersion() const { return lockVersion_.load(std::memory_order_relaxed); }
 
     juce::AudioProcessorValueTreeState parameters;
+    MidiCcMapping midiCc{ parameters };
 
 private:
     void syncParametersToCore();
@@ -102,6 +105,7 @@ private:
     juce::String presetLabel_;
 
     openglitch::core::GlitchProcessorCore core_;
+    double processingSampleRate_ = 44100.0;
     std::atomic<float> visualBeat_{ 0.0f };
     std::atomic<int> stateVersion_{ 0 };
     std::atomic<int> lockVersion_{ 0 };

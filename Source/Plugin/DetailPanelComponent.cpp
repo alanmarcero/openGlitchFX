@@ -182,6 +182,8 @@ void DetailPanelComponent::selectEnvelope(int index) {
     const auto& desc = openglitch::params::kEnvDescriptors[static_cast<size_t>(selectedEnv_)];
     const auto& axis = kEnvAxes[static_cast<size_t>(selectedEnv_)];
 
+    const juce::ScopedValueSetter<std::function<void()>> suspendOnEdit(envOnButton_.onClick, {});
+    const juce::ScopedValueSetter<std::function<void()>> suspendRateEdit(envRateBox_.onChange, {});
     envOnAttach_ = std::make_unique<ButtonAttachment>(processor_.parameters, desc.onParamId, envOnButton_);
     envRateAttach_ = std::make_unique<ComboBoxAttachment>(processor_.parameters, desc.rateParamId, envRateBox_);
     envDepthAttach_ = std::make_unique<SliderAttachment>(processor_.parameters, desc.depthParamId, envDepthSlider_);
@@ -200,7 +202,7 @@ void DetailPanelComponent::selectEnvelope(int index) {
 
 bool DetailPanelComponent::isSelectedEnvelopeActive() const {
     using namespace openglitch::params;
-    const auto value = [this](const char* id) { return processor_.parameters.getRawParameterValue(id)->load(); };
+    const auto value = [this](const char* id) { return processor_.midiCc.valueFor(id); };
     const bool envOn = envOnButton_.getToggleState();
     const auto target = static_cast<EnvTarget>(selectedEnv_);
     if (target == EnvTarget::Filter) {
@@ -217,8 +219,9 @@ void DetailPanelComponent::refreshFromState() {
 }
 
 void DetailPanelComponent::refreshDependencies() {
+    lockHelper_.refreshMidiCc();
     using namespace openglitch::params;
-    const auto value = [this](const char* id) { return processor_.parameters.getRawParameterValue(id)->load(); };
+    const auto value = [this](const char* id) { return processor_.midiCc.valueFor(id); };
     const bool stutterOn = value(kStutterOn) > 0.5f && value(kStutterAmt) > 0.1f;
     const bool tapeOn = value(kTapeStopOn) > 0.5f && value(kTapeStopAmt) > 0.1f;
     const bool filterOn = value(kFilterMode) > 0.5f;
@@ -268,7 +271,7 @@ void DetailPanelComponent::refreshDependencies() {
 void DetailPanelComponent::setTelemetry(const openglitch::core::MeterTelemetry& telemetry) {
     const auto& pal = lnf_.getPalette();
     for (size_t i = 0; i < envTabs_.size(); ++i) {
-        const bool on = processor_.parameters.getRawParameterValue(openglitch::params::kEnvDescriptors[i].onParamId)->load() > 0.5f;
+        const bool on = processor_.midiCc.valueFor(openglitch::params::kEnvDescriptors[i].onParamId) > 0.5f;
         envTabs_[i].setColour(juce::TextButton::textColourOffId, on ? pal.accentPrimary : pal.textBright.withAlpha(0.76f));
         envTabs_[i].setColour(juce::TextButton::textColourOnId, on ? pal.accentPrimary : pal.textBright);
     }

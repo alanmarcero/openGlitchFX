@@ -3,6 +3,7 @@
 #include "DetailPanelComponent.h"
 #include "GlitchLookAndFeel.h"
 #include "ParamLockHelper.h"
+#include "../suite/MidiCcControls.h"
 #include "PluginProcessor.h"
 #include "StepSequencerComponent.h"
 #include "../suite/SuiteBar.h"
@@ -91,8 +92,8 @@ private:
     juce::Label themeLabel_{ {}, "THEME" };
     juce::Label scaleLabel_{ {}, "SCALE" };
     juce::ComboBox scaleBox_;
-    juce::ToggleButton hostSyncButton_{ "HOST SYNC" };
-    juce::Slider internalBpmSlider_;
+    ParameterContextControl<juce::ToggleButton> hostSyncButton_{ "HOST SYNC" };
+    ParameterContextControl<juce::Slider> internalBpmSlider_;
     juce::Label internalBpmLabel_{ {}, "BPM" };
 
     // 32-Step Beat Sequencer, Paint Brush Selector & Pattern Quick-Select Buttons
@@ -109,17 +110,17 @@ private:
     juce::TextButton presetResetFxBtn_{ "ALL FX" };
     juce::TextButton presetClearBtn_{ "CLEAR" };
     juce::Label sequenceLengthLabel_{ {}, "LENGTH" };
-    juce::Slider sequenceLengthSlider_;
+    ParameterContextControl<juce::Slider> sequenceLengthSlider_;
     juce::Label sequenceLengthValueLabel_;
     juce::Label sequencerSwingLabel_{ {}, "SWING" };
-    juce::Slider sequencerSwingSlider_;
+    ParameterContextControl<juce::Slider> sequencerSwingSlider_;
     juce::Label sequencerSwingValueLabel_;
     juce::Label patternRateLabel_{ {}, "RATE" };
     juce::ComboBox patternRateBox_;
     juce::Label patternChanceLabel_{ {}, "CHANCE" };
-    juce::Slider patternChanceSlider_;
+    ParameterContextControl<juce::Slider> patternChanceSlider_;
     juce::Label patternChanceValueLabel_;
-    juce::ToggleButton keepSubButton_{ "KEEP SUB" };
+    ParameterContextControl<juce::ToggleButton> keepSubButton_{ "KEEP SUB" };
     juce::TextButton randomizeButton_{ "RANDOMIZE" };
 
     // What a card paints. The timer repaints a card when this changes.
@@ -137,8 +138,8 @@ private:
     struct FxSlotUi {
         juce::String title;
         juce::String subtitle;
-        juce::Slider knob;
-        juce::ToggleButton enableBtn{ "ON" };
+        ParameterContextControl<juce::Slider> knob;
+        ParameterContextControl<juce::ToggleButton> enableBtn{ "ON" };
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> knobAttach;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> enableAttach;
         juce::Rectangle<float> cardBounds;
@@ -149,13 +150,13 @@ private:
     std::array<FxSlotUi, kNumUiFx> fxSlots_;
 
     // Master Output Strip Controls & Live Telemetry Meter
-    juce::Slider smoothSlider_;
+    ParameterContextControl<juce::Slider> smoothSlider_;
     juce::Label smoothLabel_{ {}, "DE-CLICK" };
-    juce::Slider masterMixSlider_;
+    ParameterContextControl<juce::Slider> masterMixSlider_;
     juce::Label masterMixLabel_{ {}, "WET MIX" };
-    juce::Slider masterGainSlider_;
+    ParameterContextControl<juce::Slider> masterGainSlider_;
     juce::Label masterGainLabel_{ {}, "OUT GAIN" };
-    juce::ToggleButton masterPowerButton_{ "MASTER ON" };
+    ParameterContextControl<juce::ToggleButton> masterPowerButton_{ "MASTER ON" };
     juce::Rectangle<float> masterCardBounds_;
     juce::Rectangle<float> masterMeterBounds_;
     float clipHold_ = 0.0f;

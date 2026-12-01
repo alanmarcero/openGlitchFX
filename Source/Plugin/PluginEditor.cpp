@@ -9,7 +9,7 @@ constexpr float kEnvelopeSteps = 64.0f;
 
 EditorContent::EditorContent(OpenGlitchFXProcessor& owner)
     : processor_(owner),
-      sequencerGrid_(owner.parameters, lookAndFeel_, owner.getUndo()),
+      sequencerGrid_(owner.parameters, lookAndFeel_, owner.getUndo(), &owner.midiCc),
       detailPanel_(owner, lookAndFeel_),
       lockHelper_(owner, *this) {
     setLookAndFeel(&lookAndFeel_);
@@ -442,7 +442,8 @@ float EditorContent::meterNormDb(float peak) noexcept {
 }
 
 void EditorContent::timerCallback() {
-    const auto theme = static_cast<int>(processor_.parameters.getRawParameterValue(openglitch::params::kTheme)->load());
+    lockHelper_.refreshMidiCc();
+    const auto theme = static_cast<int>(processor_.midiCc.valueFor(openglitch::params::kTheme));
     if (theme != static_cast<int>(lookAndFeel_.getTheme())) applyTheme(theme);
     const auto tel = processor_.getTelemetry();
     if (tel.clipOut || tel.peakL >= 1.0f || tel.peakR >= 1.0f) {
@@ -472,7 +473,7 @@ void EditorContent::timerCallback() {
     });
 
     using namespace openglitch::params;
-    sequencerGrid_.setMidiTriggerMode(processor_.parameters.getRawParameterValue(kTriggerMode)->load() > 0.5f);
+    sequencerGrid_.setMidiTriggerMode(processor_.midiCc.valueFor(kTriggerMode) > 0.5f);
     internalBpmSlider_.setAlpha(hostSyncButton_.getToggleState() ? 0.45f : 1.0f);
     sequenceLengthValueLabel_.setText(juce::String(static_cast<int>(std::round(sequenceLengthSlider_.getValue()))) + " STEPS",
                                       juce::dontSendNotification);
