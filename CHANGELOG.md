@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.9.5
+
+- Adds right-click MIDI CC parameter assignments saved with the session.
+
 ## v1.9.4
 
 - Resets or bounds-checks `dragIndex_` when envelope points change or are removed during a drag.
