@@ -77,7 +77,7 @@ DL_DIR="$STAGE_DIR/downloaded"
 PKG_DIR="$STAGE_DIR/packages"
 mkdir -p "$DL_DIR" "$PKG_DIR"
 
-echo "==> Downloading workflow artifacts from run $RUN_ID…"
+echo "==> Downloading workflow artifacts from run ${RUN_ID}..."
 gh run download "$RUN_ID" -R "$SOURCE_REPO" -D "$DL_DIR"
 
 while IFS= read -r -d '' f; do
