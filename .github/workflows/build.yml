@@ -145,7 +145,8 @@ jobs:
             openGlitchFX-Standalone-Windows.zip
 
   release:
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' && (needs.macos.result == 'skipped' || needs.macos.result == 'success') }}
+    # Releases publish to the public -releases repo via ./release.sh.
+    if: false
     needs: [macos, windows]
     runs-on: ubuntu-latest
     permissions:

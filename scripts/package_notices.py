@@ -29,7 +29,7 @@ for relative in ("modules/juce_graphics/image_formats/jpglib/README", "modules/j
 repository = os.environ.get("GITHUB_REPOSITORY", "")
 revision = os.environ.get("GITHUB_SHA", "")
 (package / "SOURCE.txt").write_text(
-    f"Plugin source and build instructions: https://github.com/{repository}/tree/{revision}\n"
+    f"Plugin releases: https://github.com/alanmarcero/openGlitchFX-releases (revision {revision})\n"
     "JUCE source and notices: https://github.com/juce-framework/JUCE/tree/8.0.9\n"
     "JUCE is dual licensed under AGPL-3.0 or a commercial JUCE license.\n"
     "Project licensing is described by the included project files.\n"
