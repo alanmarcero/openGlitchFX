@@ -2,7 +2,7 @@
 
 Create beat-synced glitches with a 32-step sequencer. Choose from 15 effects and route them to any step.
 
-[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest) · [Download v1.8.0](https://github.com/alanmarcero/openGlitchFX/releases/tag/v1.8.0)
+[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) · [Download v1.8.0](https://github.com/alanmarcero/openGlitchFX-releases/releases/tag/v1.8.0)
 
 ## Beta
 
@@ -65,7 +65,7 @@ Choose Cyber Neon, Industrial Amber, Acid Matrix, or Arctic Glitch. The theme an
 
 The plugin follows host tempo and MIDI. It builds as VST3, Audio Unit, and Standalone. It supports macOS 11 or later on Apple Silicon and Intel, and Windows x64. The VST3 zip names are unchanged. AU and Standalone are extra zips.
 
-Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest) or download the [v1.8.0 release](https://github.com/alanmarcero/openGlitchFX/releases/tag/v1.8.0). Rescan your DAW after installation. See [release changes](CHANGELOG.md).
+Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) or download the [v1.8.0 release](https://github.com/alanmarcero/openGlitchFX-releases/releases/tag/v1.8.0). Rescan your DAW after installation. See [release changes](CHANGELOG.md).
 
 ## License
 
