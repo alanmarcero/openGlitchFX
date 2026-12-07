@@ -52,22 +52,10 @@ fi
 
 echo "==> Publishing ${REPO} ${TAG} to ${RELEASE_REPO}"
 
-# --- Find a successful build workflow run for this tag or matching HEAD commit ---
-TAG_SHA="$(git rev-parse --verify "refs/tags/${TAG}^{commit}" 2>/dev/null || true)"
-RUN_ID=""
-for wf in build.yml release.yml; do
-  [ -f ".github/workflows/$wf" ] || continue
-  RUN_ID="$(gh run list -R "$SOURCE_REPO" --workflow "$wf" --branch "$TAG" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
-  [ -n "$RUN_ID" ] && break
-  if [ -n "$TAG_SHA" ]; then
-    RUN_ID="$(gh run list -R "$SOURCE_REPO" --workflow "$wf" --commit "$TAG_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
-    [ -n "$RUN_ID" ] && break
-  fi
-done
-
-if [ -z "$RUN_ID" ]; then
-  echo "ERROR: No successful CI build run found on $SOURCE_REPO for $TAG${TAG_SHA:+ ($TAG_SHA)}." >&2
-  echo "Push $TAG (or main) to $SOURCE_REPO and wait for build.yml to succeed before running release.sh." >&2
+# --- Ensure the source GitHub Release for this tag exists ---
+if ! gh release view "$TAG" -R "$SOURCE_REPO" >/dev/null 2>&1; then
+  echo "ERROR: No GitHub Release $TAG found on $SOURCE_REPO." >&2
+  echo "Push $TAG to $SOURCE_REPO and wait for build.yml to succeed before running release.sh." >&2
   exit 1
 fi
 
@@ -77,8 +65,8 @@ DL_DIR="$STAGE_DIR/downloaded"
 PKG_DIR="$STAGE_DIR/packages"
 mkdir -p "$DL_DIR" "$PKG_DIR"
 
-echo "==> Downloading workflow artifacts from run ${RUN_ID}..."
-gh run download "$RUN_ID" -R "$SOURCE_REPO" -D "$DL_DIR"
+echo "==> Downloading release assets from ${SOURCE_REPO} ${TAG}..."
+gh release download "$TAG" -R "$SOURCE_REPO" -D "$DL_DIR"
 
 while IFS= read -r -d '' f; do
   cp "$f" "$PKG_DIR/"
@@ -88,7 +76,7 @@ shopt -s nullglob
 ARCHIVES=("$PKG_DIR"/*)
 shopt -u nullglob
 if [ "${#ARCHIVES[@]}" -eq 0 ]; then
-  echo "ERROR: No package archives (*.zip, *.tar.gz, *.pkg) found in run $RUN_ID artifacts." >&2
+  echo "ERROR: No package archives (*.zip, *.tar.gz, *.pkg) found in $SOURCE_REPO release $TAG." >&2
   exit 1
 fi
 
