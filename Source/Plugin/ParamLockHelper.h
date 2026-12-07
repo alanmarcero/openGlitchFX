@@ -30,15 +30,6 @@ public:
     void mouseDown(const juce::MouseEvent& event) override;
     void refreshMidiCc() const;
 
-    /** Paint padlock badges over all visible locked controls within host_. */
-    void paintLocks(juce::Graphics& g, const juce::Colour& accent, const juce::Colour& bg) const;
-
-    /** Draw a crisp vector padlock icon inside iconBounds. */
-    static void drawPadlock(juce::Graphics& g,
-                            juce::Rectangle<float> iconBounds,
-                            const juce::Colour& accent,
-                            const juce::Colour& bg);
-
 private:
     const Entry* findEntryFor(const juce::Component* source) const;
 

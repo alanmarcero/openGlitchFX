@@ -493,12 +493,6 @@ void EditorContent::timerCallback() {
         lastStateVersion_ = version;
         detailPanel_.refreshFromState();
     }
-    if (const int lockVersion = processor_.getLockVersion(); lockVersion != lastLockVersion_) {
-        lastLockVersion_ = lockVersion;
-        detailPanel_.repaint();
-        sequencerGrid_.repaint();
-        repaint();
-    }
     detailPanel_.setTelemetry(tel);
     detailPanel_.refreshDependencies();
     const auto scaleText = juce::String(juce::roundToInt(processor_.getEditorScale() * 100.0f)) + "%";
@@ -520,11 +514,6 @@ void EditorContent::timerCallback() {
     repaint(masterMeterBounds_.expanded(4.0f).toNearestInt());
     repaint(240, 12, 140, 34);
     repaint(385, 6, 144, 46);
-}
-
-void EditorContent::paintOverChildren(juce::Graphics& g) {
-    const auto& pal = lookAndFeel_.getPalette();
-    lockHelper_.paintLocks(g, pal.accentPrimary, pal.cardBg);
 }
 
 void EditorContent::paint(juce::Graphics& g) {

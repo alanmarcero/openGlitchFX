@@ -45,14 +45,18 @@ public:
     using Base::Base;
 
     void mouseDown(const juce::MouseEvent& event) override {
-        if (!event.mods.isPopupMenu()) Base::mouseDown(event);
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) Base::mouseDown(event);
     }
 
     void mouseDrag(const juce::MouseEvent& event) override {
-        if (!event.mods.isPopupMenu()) Base::mouseDrag(event);
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) Base::mouseDrag(event);
+    }
+
+    void mouseUp(const juce::MouseEvent& event) override {
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) Base::mouseUp(event);
     }
 
     void mouseDoubleClick(const juce::MouseEvent& event) override {
-        if (!event.mods.isPopupMenu()) Base::mouseDoubleClick(event);
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) Base::mouseDoubleClick(event);
     }
 };

@@ -25,7 +25,6 @@ public:
     ~EditorContent() override;
 
     void paint(juce::Graphics& g) override;
-    void paintOverChildren(juce::Graphics& g) override;
     void resized() override;
     void mouseMove(const juce::MouseEvent& event) override;
     void mouseExit(const juce::MouseEvent& event) override;
@@ -88,7 +87,7 @@ private:
     juce::Image backdropImage_;
 
     // Header Controls
-    juce::ComboBox themeBox_;
+    ParameterContextControl<juce::ComboBox> themeBox_;
     juce::Label themeLabel_{ {}, "THEME" };
     juce::Label scaleLabel_{ {}, "SCALE" };
     juce::ComboBox scaleBox_;
@@ -116,7 +115,7 @@ private:
     ParameterContextControl<juce::Slider> sequencerSwingSlider_;
     juce::Label sequencerSwingValueLabel_;
     juce::Label patternRateLabel_{ {}, "RATE" };
-    juce::ComboBox patternRateBox_;
+    ParameterContextControl<juce::ComboBox> patternRateBox_;
     juce::Label patternChanceLabel_{ {}, "CHANCE" };
     ParameterContextControl<juce::Slider> patternChanceSlider_;
     juce::Label patternChanceValueLabel_;
@@ -164,7 +163,6 @@ private:
 
     openglitch::ui::DetailPanelComponent detailPanel_;
     int lastStateVersion_ = -1;
-    int lastLockVersion_ = -1;
     int hoveredFxHeader_ = -1;
     juce::TooltipWindow tooltipWindow_{ this, 500 };
     std::unique_ptr<openglitch::suite::SuiteBar> suiteBar_;

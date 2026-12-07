@@ -21,7 +21,6 @@ public:
     void refreshDependencies();
 
     void paint(juce::Graphics& g) override;
-    void paintOverChildren(juce::Graphics& g) override;
     void resized() override;
 
 private:
@@ -47,15 +46,15 @@ private:
     std::array<Card, 4> cards_;
     std::vector<std::pair<juce::Component*, juce::String>> captions_;
 
-    juce::ComboBox stutterSyncBox_;
-    juce::ComboBox stutterReverseBox_;
+    ParameterContextControl<juce::ComboBox> stutterSyncBox_;
+    ParameterContextControl<juce::ComboBox> stutterReverseBox_;
     ParameterContextControl<juce::ToggleButton> stutterAdvanceButton_{ "ADVANCE" };
     ParameterContextControl<juce::Slider> stutterGateSlider_;
     ParameterContextControl<juce::Slider> stutterPitchSlider_;
 
-    juce::ComboBox tapeDirectionBox_;
-    juce::ComboBox tapeCurveBox_;
-    juce::ComboBox tapeLengthBox_;
+    ParameterContextControl<juce::ComboBox> tapeDirectionBox_;
+    ParameterContextControl<juce::ComboBox> tapeCurveBox_;
+    ParameterContextControl<juce::ComboBox> tapeLengthBox_;
     ParameterContextControl<juce::ToggleButton> tapeSlipButton_{ "SLIP" };
     ParameterContextControl<juce::ToggleButton> tapeLowpassButton_{ "LPF" };
     ParameterContextControl<juce::ToggleButton> tapeFadeButton_{ "FADE" };
@@ -63,7 +62,7 @@ private:
     std::array<juce::TextButton, 4> envTabs_;
     EnvelopeEditorComponent envEditor_;
     ParameterContextControl<juce::ToggleButton> envOnButton_{ "ON" };
-    juce::ComboBox envRateBox_;
+    ParameterContextControl<juce::ComboBox> envRateBox_;
     ParameterContextControl<juce::Slider> envDepthSlider_;
     juce::TextButton envResetButton_{ "RESET" };
     std::unique_ptr<ButtonAttachment> envOnAttach_;
@@ -71,12 +70,12 @@ private:
     std::unique_ptr<SliderAttachment> envDepthAttach_;
     int selectedEnv_ = 0;
 
-    juce::ComboBox filterModeBox_;
+    ParameterContextControl<juce::ComboBox> filterModeBox_;
     ParameterContextControl<juce::Slider> filterCutoffSlider_;
     ParameterContextControl<juce::Slider> filterResoSlider_;
-    juce::ComboBox triggerModeBox_;
-    juce::ComboBox triggerStartBox_;
-    juce::ComboBox mixModeBox_;
+    ParameterContextControl<juce::ComboBox> triggerModeBox_;
+    ParameterContextControl<juce::ComboBox> triggerStartBox_;
+    ParameterContextControl<juce::ComboBox> mixModeBox_;
 
     // Declared after the controls, so they are destroyed first
     std::vector<std::unique_ptr<ComboBoxAttachment>> comboAttachments_;

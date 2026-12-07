@@ -510,11 +510,7 @@ void StepSequencerComponent::showStepContextMenu(int step) {
     if (lockCallbacks_.isLocked && lockCallbacks_.setLocked) {
         menu.addSeparator();
         const bool stepLocked = isStepLocked(step);
-        menu.addItem(500, juce::String(stepLocked ? "Unlock " : "Lock ")
-                              + juce::String::formatted("Pad %02d", step + 1));
-        if (lockCallbacks_.hasAnyLocked && lockCallbacks_.hasAnyLocked()) {
-            menu.addItem(501, "Unlock all parameters");
-        }
+        menu.addItem(500, "Lock Param", true, stepLocked);
     }
 
     using namespace openglitch::params;
@@ -547,14 +543,6 @@ void StepSequencerComponent::showStepContextMenu(int step) {
         }
         if (result == 500) {
             setStepLocked(step, !isStepLocked(step));
-            repaint();
-            return;
-        }
-        if (result == 501) {
-            if (lockCallbacks_.unlockAll) {
-                lockCallbacks_.unlockAll();
-            }
-            repaint();
             return;
         }
         undo_.perform("Edit steps", [&] {
@@ -659,7 +647,7 @@ void StepSequencerComponent::mouseDown(const juce::MouseEvent& event) {
     const int step = getStepAtPosition(event.position);
     if (step < 0) return;
 
-    if (event.mods.isPopupMenu()) {
+    if (event.mods.isPopupMenu() || event.mods.isAltDown()) {
         showStepContextMenu(step);
         return;
     }
@@ -677,7 +665,7 @@ void StepSequencerComponent::mouseUp(const juce::MouseEvent&) {
 }
 
 void StepSequencerComponent::mouseDrag(const juce::MouseEvent& event) {
-    if (event.mods.isPopupMenu()) return;
+    if (event.mods.isPopupMenu() || event.mods.isAltDown()) return;
 
     const int step = getStepAtPosition(event.position);
     if (step != hoveredStep_) {
@@ -925,15 +913,6 @@ void StepSequencerComponent::paint(juce::Graphics& g) {
         }
 
         stepIdx = runEnd + 1;
-    }
-
-    for (int step = 0; step < 32; ++step) {
-        if (!isStepLocked(step)) {
-            continue;
-        }
-        const auto padRect = getStepBounds(step);
-        const juce::Rectangle<float> lockBounds(padRect.getRight() - 12.0f, padRect.getY() + 2.0f, 10.0f, 10.0f);
-        ParamLockOverlayHelper::drawPadlock(g, lockBounds, pal.accentPrimary, pal.cardBg);
     }
 
     // Pads past LENGTH stay editable but never play: hatch them and mark the loop end.

@@ -345,11 +345,6 @@ void DetailPanelComponent::resized() {
     place(mixModeBox_,         columns(row(filter, 2), 2, 0));
 }
 
-void DetailPanelComponent::paintOverChildren(juce::Graphics& g) {
-    const auto& pal = lnf_.getPalette();
-    lockHelper_.paintLocks(g, pal.accentPrimary, pal.cardBg);
-}
-
 void DetailPanelComponent::paint(juce::Graphics& g) {
     const auto& pal = lnf_.getPalette();
 
