@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.9.6
+
+- Unifies parameter locking across all parameters under a single Right/Alt-click `Lock Param` menu item (checked when enabled) and removes separate lock icons and section locks.
+- Adds a Value submenu alongside MIDI CC in knob/control right-click menus.
+
 ## v1.9.5
 
 - Adds right-click MIDI CC parameter assignments saved with the session.
