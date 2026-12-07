@@ -72,15 +72,23 @@ void ParamLockOverlayHelper::mouseDown(const juce::MouseEvent& event) {
     juce::PopupMenu cc;
     processor_.midiCc.addMenuItems(cc, paramId);
     menu.addSubMenu("MIDI CC", cc);
+    juce::PopupMenu valueMenu;
+    std::vector<float> valueItems;
+    processor_.midiCc.addValueMenuItems(valueMenu, paramId, valueItems);
+    menu.addSubMenu("Value", valueMenu);
 
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(entry->component).withDeletionCheck(host_),
-                       [this, paramId, safeHost = juce::Component::SafePointer<juce::Component>(&host_)](int result) {
-        if (safeHost == nullptr || processor_.midiCc.applyMenuItem(paramId, result))
+                       [this, paramId, values = std::move(valueItems),
+                        safeHost = juce::Component::SafePointer<juce::Component>(&host_)](int result) {
+        if (safeHost == nullptr || processor_.midiCc.applyMenuItem(paramId, result)
+            || processor_.midiCc.applyValueMenuItem(paramId, result, values))
             return;
         if (result == 1) {
             processor_.setParamLocked(paramId, !processor_.isParamLocked(paramId));
             host_.repaint();
-        } else if (result == 2) {
+            return;
+        }
+        if (result == 2) {
             processor_.unlockAllParams();
             host_.repaint();
         }
