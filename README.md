@@ -1,72 +1,63 @@
 # openGlitchFX
 
-Create beat-synced glitches with a 32-step sequencer. Choose from 15 effects and route them to any step.
+A 32-step beat-synced multi-effect processor that routes 15 glitch, modulation, and time-domain effects across individual steps in a 4/4 bar.
 
-[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) · [Download v1.8.0](https://github.com/alanmarcero/openGlitchFX-releases/releases/tag/v1.8.0)
+[Download latest release](https://github.com/alanmarcero/openGlitchFX-releases/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
-## Beta
+![openGlitchFX](docs/screenshots/preview.png)
 
-All of these plugins are in beta. The macOS and Linux builds are not up to date, so the Windows build is the one to use for now. A plugin can change dramatically from one release to the next, but the goal is for each one to keep getting better.
+## Features
 
-![openGlitchFX editor](docs/screenshots/preview.png)
+The sequencer divides a 4/4 bar into 32 thirty-second-note steps with adjustable loop length (1 to 32 steps), pattern rate (`1/2x`, `1x`, `2x`), swing (0 to 100%), and per-step trigger chance (0 to 100%). Transport follows the host clock when `Host Sync` is enabled or runs on an internal 40 to 240 BPM clock.
 
-*Native editor capture. [See capture details](docs/SCREENSHOTS.md).*
+Each step stores an on/off gate and a 15-bit per-effect routing mask. Paint across pads with the step brush, or right-click a step to solo, toggle, split, or copy its routing across the beat or full bar. Contiguous steps sharing an effect form a continuous span. Pattern utility buttons provide `ALL STEPS`, `LAST BEAT`, `LAST 1/8`, `LAST 1/32`, `BEATS 2 & 4`, `16TH OFFBEATS`, `INVERT`, `ALL FX`, `CLEAR`, and undoable `RANDOMIZE` at Light (35%), Medium (55%), or Wild (75%) density.
 
-## Sequencer
+Dedicated detail panels configure `Buffer` (Stutter slice size from `KNOB` or `1/4` to `1/64`, Reverse `OFF`/`ALL`/`ALTERNATE`, Gate 5 to 100%, Pitch -12.0 to +12.0 st, Advance) and `Tape` (Direction `STOP`/`START`, Curve `SMOOTH`/`STEPPED`, Length `PAD SPAN` or `1/32` to `1 BAR`, Slip, LPF, and Fade). Four drawable modulation envelopes (`Volume`, `Pan`, `Filter`, `Pitch`) run across joined pad spans or synced note lengths (`1/32` to `1 BAR`) with adjustable depth.
 
-The 32-step pattern spans one 4/4 bar. Each step lasts one 32nd note. Set the loop length from 1 to 32 steps. The sequencer follows host tempo, or uses the internal clock when host sync is off or unavailable.
+A post-FX per-sample smoothed ZDF state-variable filter provides `Low-Pass` and `High-Pass` modes (20 Hz to 20 kHz, 0 to 100% resonance). `Keep Sub Bass` splits the signal with a 24 dB/oct Linkwitz-Riley (LR4) crossover at 95 Hz so sub frequencies remain dry. Trigger mode switches between `Sequencer` and `MIDI` (notes 60 to 74 solo individual effects; all other notes trigger active effects, with `FREE` or `SYNCED` MIDI start). Dry/wet mode supports `Insert` or `Parallel` blending alongside De-Click smoothing (0.5 to 25 ms), Wet Mix (0 to 100%), Output Gain (-18.0 to +18.0 dB), and Master bypass. Audio processing is stereo in/out with 0 samples of reported latency.
 
-Set Swing to delay offbeat steps. Randomize with Light (35%), Medium (55%), or Wild (75%) density. Randomize can be undone. Use preset buttons for ALL STEPS, LAST BEAT, LAST 1/8, LAST 1/32, BEATS 2 & 4, 16TH OFFBEATS, and CLEAR. ALL FX routes every effect through steps that are already on.
+The plugin opens on `Club Stutter` and includes 36 factory patterns (exposed in both the editor and the DAW program list) covering stutters, gates, half-time, fills, tape stops, risers, drop chops, builds, and washes. Workflow tools include Undo/Redo (`Cmd/Ctrl+Z`, `Shift+Cmd/Ctrl+Z`), A/B slots (`A>B`, `B>A`), searchable user presets with favorites in `Documents/Alan Marcero/openGlitchFX/Presets`, right-click `Lock Param`, right-click MIDI CC (0-127) mapping on knobs and sequencer pads, UI scale selection, and four themes (`Cyber Neon`, `Industrial Amber`, `Acid Matrix`, `Arctic Glitch`).
 
-The plugin opens on Club Stutter. The preset menu and the DAW program list hold 36 factory patterns: builds, fills, stutters, tape stops, gates, half-time, risers, and drop chops. Factory patterns stay read-only. Save, rename, and delete your own in Documents/Alan Marcero/openGlitchFX/Presets. Search the list and mark favorites.
+## Signal path
 
-Undo and redo cover knob moves, pad edits, and randomize. Use the UNDO and REDO buttons, or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z. A and B are two full copies of the sound. A>B and B>A copy one slot onto the other.
+Active steps run enabled effects through the rack with RMS loudness guards on nonlinear stages (Wavefold, Comb Reso, Saturation, and multi-FX combinations) and post-fader send gating on Ping-Pong and Comb Reso so tails decay naturally past disabled steps.
 
-Each step can pass audio dry or route one or more effects. Drag across steps to paint an effect choice. Right-click a step to enable all effects, solo one, or toggle a combination. You can also split a step or copy its routing to the current beat or all 32 steps. Adjacent steps with matching routing form a longer effect span.
+| Code | Effect | Processing |
+| --- | --- | --- |
+| `BC` | Bitcrush | 2x oversampled bit-depth and packet bitrate quantization |
+| `DS` | Downsample | Anti-aliased PolyBLEP sample-and-hold clock divider |
+| `ST` | Stutter | Dual-head overlap-add crossfading beat repeater |
+| `TS` | Tape Stop | Circular varispeed ring buffer with polyphase sinc resampling |
+| `RM` | Ring Mod | Sine-carrier harmonic ring modulator |
+| `RV` | Reverse | Hermite-interpolated overlapping dual-grain reverse player |
+| `CH` | Chopper | Tempo-synced rhythmic gate slicer across joined pads |
+| `PG` | Pitch Glitch | WSOLA pitch-synchronous dual-grain octave and interval jumper |
+| `CR` | Comb Reso | Short-delay damped feedback resonator with post-fader send tail |
+| `WF` | Wavefold | Multi-stage harmonic wavefolder with DC blocker |
+| `CO` | Chorus | Modulated stereo delay ensemble |
+| `FL` | Flanger | Thiran fractional-delay feedback sweep |
+| `PH` | Phaser | 12-stage ZDF allpass filter sweep |
+| `PP` | Ping-Pong | Band-limited (120 Hz-7 kHz) tempo-synced stereo echo with send tail |
+| `SA` | Saturation | Tanh drive stage with DC blocking |
 
-## Effects
+## Formats and platforms
 
-Each effect has an on/off switch and Amount control. An effect at 0% is silent. Effects run in series on active steps.
+`CMakeLists.txt` builds `VST3` on all platforms, `AU` on macOS, and `Standalone` on Windows and macOS (`OGFX_FORMATS`).
 
-- **Bitcrush:** Reduce bit depth.
-- **Downsample:** Reduce sample rate.
-- **Stutter:** Capture and repeat a slice of audio.
-- **Tape Stop:** Slow down or build up playback speed.
-- **Ring Mod:** Add a metallic tone.
-- **Reverse:** Play recent audio backward.
-- **Chopper:** Gate audio in a rhythm.
-- **Pitch Glitch:** Shift pitch.
-- **Comb:** Add a short ringing tone.
-- **Wavefold:** Add a rough, buzzy tone.
-- **Chorus:** Widen sound with moving copies.
-- **Flanger:** Add a moving short delay.
-- **Phaser:** Add a moving filter sweep.
-- **Ping-Pong:** Add tempo-synced eighth-note echoes between channels.
-- **Saturation:** Add drive and density.
+All plugins in this collection are in beta. Prebuilt GitHub releases currently ship Windows x64 binaries (`openGlitchFX-VST3-Windows.zip` and `openGlitchFX-Standalone-Windows.zip`), while macOS and Linux release builds are not yet kept up to date.
 
-## Performance controls
+## Build from source
 
-- **Stutter:** Select KNOB to use Amount for slice size. Or choose a tempo division from 1/4 to 1/64 note. Set Reverse to Off, All, or Alternate. Adjust gate length, pitch change, and slice advance.
-- **Tape Stop:** Choose Start or Stop, Smooth or Stepped motion, and a pad span or note length from 1/32 note to one bar. Slip adds wow and flutter. The low-pass filter removes highs as the effect slows. Fade lowers the volume.
-- **Envelopes:** Draw Volume, Pan, Filter, and Pitch shapes. Click to add points, drag to move them, and double-click or right-click to delete them. Reset a shape to its default. Set each shape to span joined steps or loop to a note length. Pitch changes Stutter pitch by up to one octave. Filter moves its cutoff down by up to eight octaves.
-- **Filter and trigger:** Add a low-pass or high-pass filter to the wet signal. Set cutoff and resonance. Choose Sequencer or MIDI trigger. In MIDI mode, notes 60–74 trigger individual effects, and other notes trigger all effects. MIDI Start can run freely or wait for the next step.
-- **Dry and wet:** Choose Insert to replace the dry signal on active steps. Choose Parallel to mix the effect with the dry signal.
-- **Transitions:** Set the fade between steps from 0.5 to 25 ms. Output trim also affects dry audio.
+Requires CMake 3.22 or newer and a C++20 compiler. CMake fetches JUCE 8.0.9 and Catch2 v3.9.1 via `FetchContent`.
 
-## Assign MIDI CC
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
+ctest --test-dir build --output-on-failure
+```
 
-Right-click a parameter control and choose **MIDI CC** to assign CC 0–127 or clear the assignment with **Unassigned**. Send that CC to the plugin’s MIDI input on any channel. The host project saves assignments with the plugin instance, and preset changes keep them. Controls still support manual edits and host automation. Right-click a sequencer pad to assign its enabled state or FX masks.
-
-## Themes and compatibility
-
-An eight-slice waveform in the header jumps one slice every 1/32 note. Host Sync follows the DAW’s beat, including tempo changes and loop jumps, and holds the last slice when stopped. When the host provides no clock or Host Sync is off, the rack uses its internal BPM.
-
-Choose Cyber Neon, Industrial Amber, Acid Matrix, or Arctic Glitch. The theme and drawn envelopes save with the session. The theme also supports host automation.
-
-The plugin follows host tempo and MIDI. It builds as VST3, Audio Unit, and Standalone. It supports macOS 11 or later on Apple Silicon and Intel, and Windows x64. The VST3 zip names are unchanged. AU and Standalone are extra zips.
-
-Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) or download the [v1.8.0 release](https://github.com/alanmarcero/openGlitchFX-releases/releases/tag/v1.8.0). Rescan your DAW after installation. See [release changes](CHANGELOG.md).
+On multi-config generators such as Visual Studio or Xcode, pass `-C Release` to `ctest`.
 
 ## License
 
-openGlitchFX uses AGPL-3.0. See [LICENSE](LICENSE).
+GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE). JUCE remains under its own license.
