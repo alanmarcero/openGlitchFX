@@ -192,7 +192,7 @@ EditorContent::EditorContent(OpenGlitchFXProcessor& owner)
         { "WAVEFOLD [WF]",     "HARMONIC FOLD",    kWavefoldAmt,    kWavefoldOn,    0.0  },
         { "CHORUS [CO]", "STEREO ENSEMBLE", kChorusAmt, kChorusOn, 0.0 },
         { "FLANGER [FL]", "FEEDBACK SWEEP", kFlangerAmt, kFlangerOn, 0.0 },
-        { "PHASER [PH]", "6 ALLPASS STAGES", kPhaserAmt, kPhaserOn, 0.0 },
+        { "PHASER [PH]", "12 ALLPASS STAGES", kPhaserAmt, kPhaserOn, 0.0 },
         { "PING-PONG [PP]", "SYNCED ECHO", kPingPongAmt, kPingPongOn, 0.0 },
         { "SATURATION [SA]", "TANH DRIVE", kSaturationAmt, kSaturationOn, 0.0 }
     }};
