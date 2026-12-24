@@ -29,6 +29,7 @@ SuiteBar::SuiteBar(PresetLibrary& library, Hooks hooks)
     aButton_.setRadioGroupId(5101);
     bButton_.setRadioGroupId(5101);
     search_.setTextToShowWhenEmpty("Search presets", juce::Colours::grey);
+    search_.setJustification(juce::Justification::centredLeft);
     search_.setTitle("Search presets");
     search_.setTooltip("Filter factory and user presets.");
     search_.onTextChange = [this] {
