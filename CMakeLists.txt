@@ -99,6 +99,14 @@ if(OGFX_BUILD_PLUGIN)
             juce::juce_recommended_config_flags
             juce::juce_recommended_lto_flags
             juce::juce_recommended_warning_flags)
+    if(APPLE)
+        # The JUCE build steps leave the bundle signatures invalid. Sign each bundle again last.
+        foreach(format IN LISTS OGFX_FORMATS)
+            add_custom_command(TARGET openGlitchFX_${format} POST_BUILD
+                COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:openGlitchFX_${format}>"
+                VERBATIM)
+        endforeach()
+    endif()
 endif()
 
 if(OGFX_BUILD_TESTS)
