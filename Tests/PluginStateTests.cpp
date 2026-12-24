@@ -67,10 +67,13 @@ TEST_CASE("New FX routing and amounts survive a plugin state round trip", "[plug
         set(stepExtraFxParamId(fx), fx >= 10 ? static_cast<float>(1u << (fx - 10)) : 0);
         set(kFxDescriptors[static_cast<size_t>(fx)].amtParamId, 75);
     }
+    set(kCombResoOn, 1);
     juce::MemoryBlock saved;
     processor.getStateInformation(saved);
     OpenGlitchFXProcessor restored;
+    restored.parameters.getParameter(kCombResoOn)->setValueNotifyingHost(0.6f);
     restored.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
+    REQUIRE(restored.parameters.getParameter(kCombResoOn)->getValue() == 1.0f);
     for (int fx = 0; fx < 15; ++fx) {
         REQUIRE(readStepFxMask(restored.parameters, fx) == (1u << fx));
         REQUIRE_THAT(restored.parameters.getRawParameterValue(kFxDescriptors[static_cast<size_t>(fx)].amtParamId)->load(),

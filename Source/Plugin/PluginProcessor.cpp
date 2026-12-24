@@ -557,6 +557,10 @@ void OpenGlitchFXProcessor::setStateInformation(const void* data, int sizeInByte
             }
             undo_.suspend();
             parameters.replaceState(restored);
+            // replaceState skips a bool whose snapped value already matches, so a raw host value such as 0.6 stays.
+            for (auto* parameter : getParameters())
+                if (dynamic_cast<juce::AudioParameterBool*>(parameter) != nullptr && parameter->getValue() != std::round(parameter->getValue()))
+                    parameter->setValue(std::round(parameter->getValue()));
             syncParametersToCore();
             syncEnvelopePointsToCore();
             ++stateVersion_;
