@@ -290,7 +290,10 @@ void OpenGlitchFXProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce:
 double OpenGlitchFXProcessor::getTailLengthSeconds() const {
     const bool echoEnabled = midiCc.valueFor(openglitch::params::kPingPongOn) > 0.5f;
     const float amount = midiCc.valueFor(openglitch::params::kPingPongAmt);
-    return echoEnabled && amount > 0.01f ? 40.0 : 0.0;
+    // The comb resonator rings for up to about 130 ms.
+    const bool combRings = midiCc.valueFor(openglitch::params::kCombResoOn) > 0.5f
+        && midiCc.valueFor(openglitch::params::kCombResoAmt) > 1.0e-4f;
+    return std::max(echoEnabled && amount > 0.01f ? 40.0 : 0.0, combRings ? 0.15 : 0.0);
 }
 
 juce::AudioProcessorEditor* OpenGlitchFXProcessor::createEditor() {

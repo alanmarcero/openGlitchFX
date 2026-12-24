@@ -174,7 +174,7 @@ TEST_CASE("Pad brush paints and wakes every effect including the third row", "[p
     }
 }
 
-TEST_CASE("The host is told to render the enabled echo tail", "[plugin][tail]") {
+TEST_CASE("The host is told to render the enabled echo and comb tails", "[plugin][tail]") {
     juce::ScopedJuceInitialiser_GUI gui;
     OpenGlitchFXProcessor processor;
     processor.parameters.getParameter(openglitch::params::kPingPongOn)->setValueNotifyingHost(1.0f);
@@ -183,6 +183,9 @@ TEST_CASE("The host is told to render the enabled echo tail", "[plugin][tail]") 
     REQUIRE(processor.getTailLengthSeconds() >= 39.0);
     amount->setValueNotifyingHost(0.0f);
     REQUIRE_THAT(processor.getTailLengthSeconds(), Catch::Matchers::WithinAbs(0, 0));
+    processor.parameters.getParameter(openglitch::params::kCombResoOn)->setValueNotifyingHost(1.0f);
+    processor.parameters.getParameter(openglitch::params::kCombResoAmt)->setValueNotifyingHost(1.0f);
+    REQUIRE(processor.getTailLengthSeconds() >= 0.13);
 }
 
 TEST_CASE("Slice register follows the transport and internal sequencer", "[plugin][gui]") {
