@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.9.8
+
+- The plugin reports a tail of at least 0.15 s while Comb Reso is on, so hosts and offline bounces keep the comb ring. With the echo off it reported no tail.
+- The Phaser card says 12 stages, the number the engine runs (it said 6).
+- The preset search placeholder sits in the middle of its field (it sat 7.2 px high).
+- Switch parameters restore as fully on or off when a session loads.
+
 ## v1.9.7
 
 - Adds an app icon to the Windows and macOS builds.
