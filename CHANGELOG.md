@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.9.9
+
+- Wrapped asynchronous popup menu callbacks in `juce::Component::SafePointer`, added sequencer slider gestures and parameter context reset / direct value entry, and refreshed `preview.png`.
+
 ## v1.9.8
 
 - The plugin reports a tail of at least 0.15 s while Comb Reso is on, so hosts and offline bounces keep the comb ring. With the echo off it reported no tail.
