@@ -99,15 +99,15 @@ private:
     openglitch::ui::StepSequencerComponent sequencerGrid_;
     juce::Label paintBrushLabel_{ {}, "STEP BRUSH" };
     juce::ComboBox paintBrushBox_;
-    juce::TextButton presetAllBtn_{ "ALL STEPS" };
-    juce::TextButton presetLastBeatBtn_{ "LAST BEAT" };
-    juce::TextButton presetLast4StepsBtn_{ "LAST 1/8" };
-    juce::TextButton presetLast32ndBtn_{ "LAST 1/32" };
-    juce::TextButton presetBackbeatBtn_{ "BEATS 2 & 4" };
-    juce::TextButton preset16thBtn_{ "16TH OFFBEATS" };
-    juce::TextButton presetInvertBtn_{ "INVERT" };
-    juce::TextButton presetResetFxBtn_{ "ALL FX" };
-    juce::TextButton presetClearBtn_{ "CLEAR" };
+    ParameterContextControl<juce::TextButton> presetAllBtn_{ "ALL STEPS" };
+    ParameterContextControl<juce::TextButton> presetLastBeatBtn_{ "LAST BEAT" };
+    ParameterContextControl<juce::TextButton> presetLast4StepsBtn_{ "LAST 1/8" };
+    ParameterContextControl<juce::TextButton> presetLast32ndBtn_{ "LAST 1/32" };
+    ParameterContextControl<juce::TextButton> presetBackbeatBtn_{ "BEATS 2 & 4" };
+    ParameterContextControl<juce::TextButton> preset16thBtn_{ "16TH OFFBEATS" };
+    ParameterContextControl<juce::TextButton> presetInvertBtn_{ "INVERT" };
+    ParameterContextControl<juce::TextButton> presetResetFxBtn_{ "ALL FX" };
+    ParameterContextControl<juce::TextButton> presetClearBtn_{ "CLEAR" };
     juce::Label sequenceLengthLabel_{ {}, "LENGTH" };
     ParameterContextControl<juce::Slider> sequenceLengthSlider_;
     juce::Label sequenceLengthValueLabel_;
@@ -120,7 +120,7 @@ private:
     ParameterContextControl<juce::Slider> patternChanceSlider_;
     juce::Label patternChanceValueLabel_;
     ParameterContextControl<juce::ToggleButton> keepSubButton_{ "KEEP SUB" };
-    juce::TextButton randomizeButton_{ "RANDOMIZE" };
+    ParameterContextControl<juce::TextButton> randomizeButton_{ "RANDOMIZE" };
 
     // What a card paints. The timer repaints a card when this changes.
     struct CardLook {

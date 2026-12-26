@@ -12,6 +12,7 @@ namespace openglitch::ui {
 class EnvelopeEditorComponent final : public juce::Component, public juce::SettableTooltipClient {
 public:
     explicit EnvelopeEditorComponent(const GlitchLookAndFeel& lnf);
+    ~EnvelopeEditorComponent() override;
 
     void setPoints(std::vector<openglitch::core::EnvelopePoint> points);
     void setAxis(const juce::String& top, const juce::String& bottom, bool showCentreLine,

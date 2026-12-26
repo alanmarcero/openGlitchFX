@@ -6,6 +6,23 @@
 
 namespace openglitch::suite {
 
+class SuiteButton final : public juce::TextButton {
+public:
+    using juce::TextButton::TextButton;
+    void mouseDown(const juce::MouseEvent& event) override {
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) juce::TextButton::mouseDown(event);
+    }
+    void mouseDrag(const juce::MouseEvent& event) override {
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) juce::TextButton::mouseDrag(event);
+    }
+    void mouseUp(const juce::MouseEvent& event) override {
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) juce::TextButton::mouseUp(event);
+    }
+    void mouseDoubleClick(const juce::MouseEvent& event) override {
+        if (!(event.mods.isPopupMenu() || event.mods.isAltDown())) juce::TextButton::mouseDoubleClick(event);
+    }
+};
+
 // Compact undo, A/B, and preset controls. The host plugin supplies the actions.
 class SuiteBar final : public juce::Component,
                        private juce::Timer {
@@ -32,6 +49,7 @@ public:
     };
 
     SuiteBar(PresetLibrary& library, Hooks hooks);
+    ~SuiteBar() override;
 
     void refresh();
     void resized() override;
@@ -60,21 +78,21 @@ private:
     bool confirmingDelete_ = false;
     juce::String pendingDeleteName_;
 
-    juce::TextButton undoButton_{ "UNDO" };
-    juce::TextButton redoButton_{ "REDO" };
-    juce::TextButton aButton_{ "A" };
-    juce::TextButton bButton_{ "B" };
-    juce::TextButton copyAtoBButton_{ "A>B" };
-    juce::TextButton copyBtoAButton_{ "B>A" };
+    SuiteButton undoButton_{ "UNDO" };
+    SuiteButton redoButton_{ "REDO" };
+    SuiteButton aButton_{ "A" };
+    SuiteButton bButton_{ "B" };
+    SuiteButton copyAtoBButton_{ "A>B" };
+    SuiteButton copyBtoAButton_{ "B>A" };
     juce::TextEditor search_;
-    juce::TextButton previousButton_{ "<" };
-    juce::TextButton nextButton_{ ">" };
+    SuiteButton previousButton_{ "<" };
+    SuiteButton nextButton_{ ">" };
     juce::ComboBox presetBox_;
     juce::TextEditor nameEditor_;
-    juce::TextButton saveButton_{ "SAVE" };
-    juce::TextButton favoriteButton_{ "FAV" };
-    juce::TextButton renameButton_{ "REN" };
-    juce::TextButton deleteButton_{ "DEL" };
+    SuiteButton saveButton_{ "SAVE" };
+    SuiteButton favoriteButton_{ "FAV" };
+    SuiteButton renameButton_{ "REN" };
+    SuiteButton deleteButton_{ "DEL" };
 };
 
 } // namespace openglitch::suite

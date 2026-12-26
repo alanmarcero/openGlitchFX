@@ -64,6 +64,7 @@ SuiteBar::SuiteBar(PresetLibrary& library, Hooks hooks)
     previousButton_.onClick = [step] { step(-1); };
     nextButton_.onClick = [step] { step(1); };
     nameEditor_.setTextToShowWhenEmpty("Preset name (Enter to save, Esc to cancel)", juce::Colours::grey);
+    nameEditor_.setJustification(juce::Justification::centredLeft);
     nameEditor_.setTitle("Preset name");
     nameEditor_.setTooltip("Type a preset name, then press Enter to save or Esc to cancel.");
     nameEditor_.onTextChange = [this] {
@@ -158,6 +159,10 @@ SuiteBar::SuiteBar(PresetLibrary& library, Hooks hooks)
     addAndMakeVisible(search_);
     addAndMakeVisible(presetBox_);
     refresh();
+}
+
+SuiteBar::~SuiteBar() {
+    stopTimer();
 }
 
 const PresetLibrary::Entry* SuiteBar::selectedEntry() const {

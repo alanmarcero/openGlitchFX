@@ -16,6 +16,10 @@ EnvelopeEditorComponent::EnvelopeEditorComponent(const GlitchLookAndFeel& lnf) :
     setTooltip("Click to add a point, drag to move it, double-click or right-click a point to delete it.");
 }
 
+EnvelopeEditorComponent::~EnvelopeEditorComponent() {
+    endEdit();
+}
+
 void EnvelopeEditorComponent::setPoints(std::vector<EnvelopePoint> points) {
     std::ranges::sort(points, {}, &EnvelopePoint::x);
     points_ = std::move(points);
@@ -137,6 +141,9 @@ void EnvelopeEditorComponent::mouseExit(const juce::MouseEvent& /*event*/) {
 }
 
 void EnvelopeEditorComponent::mouseDown(const juce::MouseEvent& event) {
+    if (event.mods.isAltDown() && !event.mods.isPopupMenu()) {
+        return;
+    }
     beginEdit();
     const int hit = hitTestPoint(event.position);
     if (event.mods.isPopupMenu()) {
@@ -186,6 +193,9 @@ void EnvelopeEditorComponent::mouseUp(const juce::MouseEvent& /*event*/) {
 
 // JUCE sends the double-click after the second mouseUp has ended the gesture.
 void EnvelopeEditorComponent::mouseDoubleClick(const juce::MouseEvent& event) {
+    if (event.mods.isPopupMenu() || event.mods.isAltDown()) {
+        return;
+    }
     beginEdit();
     removePoint(hitTestPoint(event.position));
     endEdit();

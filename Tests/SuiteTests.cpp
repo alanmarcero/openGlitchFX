@@ -480,6 +480,25 @@ TEST_CASE("Every slider, combo box, and button has a screen-reader title", "[plu
     };
     visit(visit, *editor);
     REQUIRE(checked >= 60);
+
+    juce::Slider* lenSlider = nullptr;
+    juce::Slider* swingSlider = nullptr;
+    auto findSequencerSliders = [&](auto& self, juce::Component& comp) -> void {
+        if (auto* s = dynamic_cast<juce::Slider*>(&comp)) {
+            if (s->getTitle() == "Sequence Length") lenSlider = s;
+            if (s->getTitle() == "Sequencer Swing") swingSlider = s;
+        }
+        std::ranges::for_each(comp.getChildren(), [&](juce::Component* child) {
+            if (child != nullptr) self(self, *child);
+        });
+    };
+    findSequencerSliders(findSequencerSliders, *editor);
+    REQUIRE(lenSlider != nullptr);
+    REQUIRE(swingSlider != nullptr);
+    REQUIRE(lenSlider->isDoubleClickReturnEnabled());
+    REQUIRE_THAT(lenSlider->getDoubleClickReturnValue(), Catch::Matchers::WithinAbs(32.0, 1e-4));
+    REQUIRE(swingSlider->isDoubleClickReturnEnabled());
+    REQUIRE_THAT(swingSlider->getDoubleClickReturnValue(), Catch::Matchers::WithinAbs(0.0, 1e-4));
 }
 
 TEST_CASE("SuiteBar closes name prompt on save/rename error and marks edited preset with headings", "[plugin][presets]") {
@@ -545,6 +564,7 @@ TEST_CASE("SuiteBar closes name prompt on save/rename error and marks edited pre
     REQUIRE(nameEditor != nullptr);
     REQUIRE(saveBtn != nullptr);
     REQUIRE(renameBtn != nullptr);
+    REQUIRE(nameEditor->getJustificationType() == juce::Justification::centredLeft);
 
     // Edited factory preset after section heading should mark the selected item, not the heading.
     isEdited = true;

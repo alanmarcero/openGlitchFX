@@ -271,6 +271,8 @@ EditorContent::EditorContent(OpenGlitchFXProcessor& owner)
     lockHelper_.registerControl(masterPowerButton_, kMasterPower, false);
 
     internalBpmSlider_.setDoubleClickReturnValue(true, 120.0);
+    sequenceLengthSlider_.setDoubleClickReturnValue(true, 32.0);
+    sequencerSwingSlider_.setDoubleClickReturnValue(true, 0.0);
     smoothSlider_.setDoubleClickReturnValue(true, 2.5);
     masterMixSlider_.setDoubleClickReturnValue(true, 100.0);
     masterGainSlider_.setDoubleClickReturnValue(true, 0.0);
@@ -278,8 +280,6 @@ EditorContent::EditorContent(OpenGlitchFXProcessor& owner)
                                       juce::dontSendNotification);
     sequencerSwingValueLabel_.setText(juce::String(sequencerSwingSlider_.getValue(), 0) + "%",
                                       juce::dontSendNotification);
-    patternChanceValueLabel_.setText(juce::String(patternChanceSlider_.getValue(), 0) + "%",
-                                     juce::dontSendNotification);
     patternChanceValueLabel_.setText(juce::String(patternChanceSlider_.getValue(), 0) + "%",
                                      juce::dontSendNotification);
     patternChanceSlider_.setDoubleClickReturnValue(true, 100.0);
@@ -407,6 +407,9 @@ void EditorContent::mouseExit(const juce::MouseEvent& /*event*/) {
 }
 
 void EditorContent::mouseDown(const juce::MouseEvent& event) {
+    if (event.mods.isPopupMenu() || event.mods.isAltDown()) {
+        return;
+    }
     if (masterMeterBounds_.contains(event.position)) {
         resetMeters();
         repaint(masterMeterBounds_.expanded(4.0f).toNearestInt());
@@ -749,6 +752,9 @@ juce::String EditorContent::stepPillText(int currentStep, int loopLength, bool g
 }
 
 bool EditorContent::keyPressed(const juce::KeyPress& key) {
+    if (dynamic_cast<juce::TextEditor*>(juce::Component::getCurrentlyFocusedComponent()) != nullptr) {
+        return false;
+    }
     const auto code = juce::CharacterFunctions::toUpperCase(static_cast<juce::juce_wchar>(key.getKeyCode()));
     if (key.getModifiers().isCommandDown() && code == 'Z') {
         if (key.getModifiers().isShiftDown()) {

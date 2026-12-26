@@ -532,28 +532,29 @@ void StepSequencerComponent::showStepContextMenu(int step) {
     const int applyEnd   = isMergedGroup ? run.endStep   : step;
 
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withDeletionCheck(*this),
-                       [this, step, stepOn, mask, applyStart, applyEnd, ccParamIds,
+                       [step, stepOn, mask, applyStart, applyEnd, ccParamIds,
                         safe = juce::Component::SafePointer<StepSequencerComponent>(this)](int result) {
         if (safe == nullptr || result == 0) return;
-        if (midiCc_ != nullptr && result >= ccFirstId) {
+        auto& self = *safe;
+        if (self.midiCc_ != nullptr && result >= ccFirstId) {
             const auto index = static_cast<size_t>((result - ccFirstId) / ccItemCount);
             if (index < ccParamIds.size())
-                midiCc_->applyMenuItem(ccParamIds[index], result, ccFirstId + static_cast<int>(index) * ccItemCount);
+                self.midiCc_->applyMenuItem(ccParamIds[index], result, ccFirstId + static_cast<int>(index) * ccItemCount);
             return;
         }
         if (result == 500) {
-            setStepLocked(step, !isStepLocked(step));
+            self.setStepLocked(step, !self.isStepLocked(step));
             return;
         }
-        undo_.perform("Edit steps", [&] {
+        self.undo_.perform("Edit steps", [&] {
         auto applyToRange = [&](uint16_t newMask, bool newState) {
             for (int s = applyStart; s <= applyEnd; ++s) {
-                if (isStepLocked(s)) {
+                if (self.isStepLocked(s)) {
                     continue;
                 }
-                setUnlockedStepFxMaskBits(s, newMask);
-                if (!isParamLocked(openglitch::params::stepParamId(s))) {
-                    setStepParam(s, newState);
+                self.setUnlockedStepFxMaskBits(s, newMask);
+                if (!self.isParamLocked(openglitch::params::stepParamId(s))) {
+                    self.setStepParam(s, newState);
                 }
             }
         };
@@ -562,13 +563,13 @@ void StepSequencerComponent::showStepContextMenu(int step) {
             applyToRange(kAllFx, true);
         } else if (result == 2) {
             for (int s = applyStart; s <= applyEnd; ++s) {
-                if (!isStepLocked(s) && !isParamLocked(openglitch::params::stepParamId(s))) {
-                    setStepParam(s, false);
+                if (!self.isStepLocked(s) && !self.isParamLocked(openglitch::params::stepParamId(s))) {
+                    self.setStepParam(s, false);
                 }
             }
         } else if (result >= 100 && result < 100 + kNumFx) {
             const int fx = result - 100;
-            ensureFxAudible(fx);
+            self.ensureFxAudible(fx);
             applyToRange(static_cast<uint16_t>(1u << fx), true);
         } else if (result >= 200 && result < 200 + kNumFx) {
             const int fx = result - 200;
@@ -580,7 +581,7 @@ void StepSequencerComponent::showStepContextMenu(int step) {
             } else {
                 const bool turningOn = (baseMask & bit) == 0u;
                 if (turningOn) {
-                    ensureFxAudible(fx);
+                    self.ensureFxAudible(fx);
                     baseMask |= bit;
                     applyToRange(baseMask, true);
                 } else {
@@ -593,38 +594,38 @@ void StepSequencerComponent::showStepContextMenu(int step) {
                 }
             }
         } else if (result == 400) {
-            if (!isStepLocked(step) && !isParamLocked(openglitch::params::stepParamId(step))) {
-                setStepParam(step, false);
+            if (!self.isStepLocked(step) && !self.isParamLocked(openglitch::params::stepParamId(step))) {
+                self.setStepParam(step, false);
             }
         } else if (result >= 410 && result < 410 + kNumFx) {
-            if (!isStepLocked(step)) {
+            if (!self.isStepLocked(step)) {
                 const int fx = result - 410;
-                ensureFxAudible(fx);
-                setUnlockedStepFxMaskBits(step, static_cast<uint16_t>(1u << fx));
-                if (!isParamLocked(openglitch::params::stepParamId(step))) {
-                    setStepParam(step, true);
+                self.ensureFxAudible(fx);
+                self.setUnlockedStepFxMaskBits(step, static_cast<uint16_t>(1u << fx));
+                if (!self.isParamLocked(openglitch::params::stepParamId(step))) {
+                    self.setStepParam(step, true);
                 }
             }
         } else if (result == 300) {
             const int beatStart = (step / 8) * 8;
             for (int i = beatStart; i < beatStart + 8; ++i) {
-                if (isStepLocked(i)) {
+                if (self.isStepLocked(i)) {
                     continue;
                 }
-                setUnlockedStepFxMaskBits(i, mask);
-                if (!isParamLocked(openglitch::params::stepParamId(i))) {
-                    setStepParam(i, stepOn);
+                self.setUnlockedStepFxMaskBits(i, mask);
+                if (!self.isParamLocked(openglitch::params::stepParamId(i))) {
+                    self.setStepParam(i, stepOn);
                 }
             }
         } else if (result == 301) {
             for (int i = 0; i < 32; ++i) {
-                if (!isStepLocked(i)) {
-                    setUnlockedStepFxMaskBits(i, mask);
+                if (!self.isStepLocked(i)) {
+                    self.setUnlockedStepFxMaskBits(i, mask);
                 }
             }
         }
         });
-        repaint();
+        self.repaint();
     });
 }
 

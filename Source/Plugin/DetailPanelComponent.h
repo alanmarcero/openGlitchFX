@@ -59,12 +59,12 @@ private:
     ParameterContextControl<juce::ToggleButton> tapeLowpassButton_{ "LPF" };
     ParameterContextControl<juce::ToggleButton> tapeFadeButton_{ "FADE" };
 
-    std::array<juce::TextButton, 4> envTabs_;
+    std::array<ParameterContextControl<juce::TextButton>, 4> envTabs_;
     EnvelopeEditorComponent envEditor_;
     ParameterContextControl<juce::ToggleButton> envOnButton_{ "ON" };
     ParameterContextControl<juce::ComboBox> envRateBox_;
     ParameterContextControl<juce::Slider> envDepthSlider_;
-    juce::TextButton envResetButton_{ "RESET" };
+    ParameterContextControl<juce::TextButton> envResetButton_{ "RESET" };
     std::unique_ptr<ButtonAttachment> envOnAttach_;
     std::unique_ptr<ComboBoxAttachment> envRateAttach_;
     std::unique_ptr<SliderAttachment> envDepthAttach_;
