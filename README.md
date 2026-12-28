@@ -2,7 +2,7 @@
 
 A 32-step beat-synced multi-effect processor that routes 15 glitch, modulation, and time-domain effects across individual steps in a 4/4 bar.
 
-[Download latest release](https://github.com/alanmarcero/openGlitchFX/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
+[Download latest release](https://github.com/alanmarcero/openGlitchFX/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
 ![openGlitchFX](docs/screenshots/preview.png)
 
@@ -42,7 +42,7 @@ Active steps run enabled effects through the rack with RMS loudness guards on no
 
 ## Installation
 
-Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) (recommended) to download and place plugin binaries automatically.
+Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest) (recommended) to download and place plugin binaries automatically.
 
 For manual installation on Windows x64, download the archives you need from the [latest GitHub Release](https://github.com/alanmarcero/openGlitchFX/releases/latest) and extract them:
 
