@@ -2,7 +2,7 @@
 
 A 32-step beat-synced multi-effect processor that routes 15 glitch, modulation, and time-domain effects across individual steps in a 4/4 bar.
 
-[Download latest release](https://github.com/alanmarcero/openGlitchFX-releases/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
+[Download latest release](https://github.com/alanmarcero/openGlitchFX/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
 ![openGlitchFX](docs/screenshots/preview.png)
 
@@ -39,6 +39,17 @@ Active steps run enabled effects through the rack with RMS loudness guards on no
 | `PH` | Phaser | 12-stage ZDF allpass filter sweep |
 | `PP` | Ping-Pong | Band-limited (120 Hz-7 kHz) tempo-synced stereo echo with send tail |
 | `SA` | Saturation | Tanh drive stage with DC blocking |
+
+## Installation
+
+Install with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) (recommended) to download and place plugin binaries automatically.
+
+For manual installation on Windows x64, download the archives you need from the [latest GitHub Release](https://github.com/alanmarcero/openGlitchFX/releases/latest) and extract them:
+
+- VST3 (`openGlitchFX-VST3-Windows.zip` -> `openGlitchFX.vst3`): copy to `C:\Program Files\Common Files\VST3`
+- Standalone (`openGlitchFX-Standalone-Windows.zip` -> `openGlitchFX.exe`): extract and run from any folder
+
+If macOS release archives are published later, standard plugin folders are `/Library/Audio/Plug-Ins/VST3` and `/Library/Audio/Plug-Ins/Components` (AU). Rescan plugins in your DAW after copying files.
 
 ## Formats and platforms
 
