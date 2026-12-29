@@ -53,7 +53,6 @@ jobs:
           echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  pluginval.zip" | shasum -a 256 -c -
           unzip -q pluginval.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate "$BUNDLE"
-          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate "build/openGlitchFX_artefacts/Release/AU/openGlitchFX.component"
 
       - name: Package
         run: |
