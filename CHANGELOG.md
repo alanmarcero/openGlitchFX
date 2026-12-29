@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.9.10
+
+- Enable Linux Standalone builds and publish cross-platform Windows, macOS Universal, and Linux release archives.
+
 ## v1.9.9
 
 - Wrapped asynchronous popup menu callbacks in `juce::Component::SafePointer`, added sequencer slider gestures and parameter context reset / direct value entry, and refreshed `preview.png`.

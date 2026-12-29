@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(openGlitchFX VERSION 1.9.9 LANGUAGES C CXX)
+project(openGlitchFX VERSION 1.9.10 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -38,14 +38,9 @@ if(OGFX_BUILD_PLUGIN)
             assets/slice-register.svg)
     set_target_properties(OpenGlitchFXAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-    set(OGFX_FORMATS VST3)
+    set(OGFX_FORMATS VST3 Standalone)
     if(APPLE)
         list(APPEND OGFX_FORMATS AU)
-    endif()
-    # Standalone needs the platform audio device headers. Windows and macOS CI
-    # have them; this Linux test image may not, so the app target stays off here.
-    if(APPLE OR WIN32)
-        list(APPEND OGFX_FORMATS Standalone)
     endif()
 
     juce_add_plugin(openGlitchFX

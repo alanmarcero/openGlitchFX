@@ -181,10 +181,10 @@ jobs:
             libxrender-dev libglu1-mesa-dev mesa-common-dev
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-mcx16"
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 2
 
       - name: Unit tests
         run: xvfb-run -a ctest --test-dir build --output-on-failure
