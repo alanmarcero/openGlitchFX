@@ -4,6 +4,10 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional release tag to build and upload into
+        default: ''
 
 permissions:
   contents: read
@@ -14,7 +18,6 @@ concurrency:
 
 jobs:
   macos:
-    if: false
     runs-on: macos-15
     permissions:
       contents: write
@@ -22,6 +25,8 @@ jobs:
       BUNDLE: build/openGlitchFX_artefacts/Release/VST3/openGlitchFX.vst3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
@@ -62,10 +67,10 @@ jobs:
           package "build/openGlitchFX_artefacts/Release/Standalone/openGlitchFX.app" openGlitchFX-Standalone-macOS.zip
 
       - name: Upload package to source release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "CI build artifacts" || true
           for attempt in 1 2 3; do
@@ -82,6 +87,8 @@ jobs:
       BUNDLE: build/openGlitchFX_artefacts/Release/VST3/openGlitchFX.vst3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Configure
         run: cmake -B build -A x64
@@ -144,15 +151,63 @@ jobs:
           Compress-Archive -Path dist/* -DestinationPath openGlitchFX-Standalone-Windows.zip
 
       - name: Upload package to source release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "CI build artifacts" || true
           for attempt in 1 2 3; do
             gh release upload "$TAG" openGlitchFX-VST3-Windows.zip openGlitchFX-Standalone-Windows.zip --clobber && exit 0
+            sleep 2
+          done
+          exit 1
+
+  linux:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip xvfb xauth libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev \
+            libxrender-dev libglu1-mesa-dev mesa-common-dev
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: xvfb-run -a ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: |
+          ARTEFACTS="build/openGlitchFX_artefacts/Release"
+          [ -d "$ARTEFACTS" ] || ARTEFACTS="build/openGlitchFX_artefacts"
+          mkdir -p dist
+          cp -R "$ARTEFACTS/VST3/openGlitchFX.vst3" dist/
+          cp "$ARTEFACTS/Standalone/openGlitchFX" dist/
+          python3 scripts/package_notices.py dist
+          (cd dist && zip -qr ../openGlitchFX-Linux-x64.zip .)
+
+      - name: Upload package to source release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "CI build artifacts" || true
+          for attempt in 1 2 3; do
+            gh release upload "$TAG" openGlitchFX-Linux-x64.zip --clobber && exit 0
             sleep 2
           done
           exit 1
@@ -167,6 +222,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           fetch-depth: 0
           fetch-tags: true
 
@@ -206,6 +262,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           fetch-depth: 0
 
       - name: Detect editor changes
