@@ -8,12 +8,16 @@ on:
       release_tag:
         description: Optional release tag to build and upload into
         default: ''
+      only_mac:
+        description: Build macOS only
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ inputs.only_mac && '-mac' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -32,7 +36,7 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 3
 
       - name: Unit tests
         run: ctest --test-dir build --output-on-failure
@@ -80,6 +84,7 @@ jobs:
           exit 1
 
   windows:
+    if: ${{ !inputs.only_mac }}
     runs-on: windows-latest
     permissions:
       contents: write
@@ -94,7 +99,7 @@ jobs:
         run: cmake -B build -A x64
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 3
 
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
@@ -165,6 +170,7 @@ jobs:
           exit 1
 
   linux:
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
